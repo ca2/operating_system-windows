@@ -5,6 +5,7 @@
   <PropertyGroup Label="UserMacros">
     <ApplicationBuildHelperCommand>$(USERPROFILE)\code\operating_system\tool\bin\application_build_helper</ApplicationBuildHelperCommand>
     <BaseDir>$(SolutionDir)..\</BaseDir>
+    <BuildDir>$(BaseDir)build\</BuildDir>
     <TimeDir>$(BaseDir)time-windows\</TimeDir>
     <__operating_system>$(BaseDir)operating_system\</__operating_system>
     <__toolsbin>$(__operating_system)tool-windows\bin\</__toolsbin>
@@ -14,7 +15,7 @@
     <PlatformIncludeDirectories>$(RootParentDir)operating_system/include;$(RootParentDir)operating_system/storage-windows/$(PlatformName)/$(Configuration)/include;$(BaseDir)include;.;$(ProjectDir);$(ProjectDir)..;$(ProjectDir)../include;$(ProjectDir)../..;$(__sensitive)/sensitive/include;$(BaseDir)../port/include;$(BaseDir)source/include;$(BaseDir)operating_system/operating_system-windows/include/configuration_selection/$(Configuration);$(BaseDir)operating_system/operating_system-windows/configuration;$(BaseDir)operating_system/operating_system-windows/include;$(BaseDir)operating_system/operating_system-windows;$(BaseDir)operating_system/operating_system-windows_common;$(BaseDir)operating_system;$(BaseDir)source/app/_include;$(BaseDir)source/app/include;$(BaseDir)port/include;$(BaseDir);$(BaseDir)source;$(BaseDir)source/app;$(USERPROFILE)/software</PlatformIncludeDirectories>
   </PropertyGroup>
   <PropertyGroup>
-    <OutDir>$(TimeDir)$(PlatformName)\$(Configuration)\</OutDir>
+    <OutDir>$(BuildDir)$(PlatformName)\$(Configuration)\</OutDir>
     <IntDir>$(TimeDir)intermediate\$(PlatformName)\$(Configuration)\$(RootNamespace)\$(ProjectName)\</IntDir>
     <GenerateManifest>false</GenerateManifest>
   </PropertyGroup>
@@ -58,6 +59,9 @@
     </BuildMacro>
     <BuildMacro Include="BaseDir">
       <Value>$(BaseDir)</Value>
+    </BuildMacro>
+    <BuildMacro Include="BuildDir">
+      <Value>$(BuildDir)</Value>
     </BuildMacro>
     <BuildMacro Include="TimeDir">
       <Value>$(TimeDir)</Value>
