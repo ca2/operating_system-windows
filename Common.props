@@ -14,7 +14,7 @@
     <PlatformLower>$([System.String]::Copy('$(Platform)').ToLower())</PlatformLower>
     <PlatformIncludeDirectories>$(RootParentDir)operating_system/include;$(RootParentDir)operating_system/storage-windows/$(PlatformName)/$(Configuration)/include;$(BaseDir)include;.;$(ProjectDir);$(ProjectDir)..;$(ProjectDir)../include;$(ProjectDir)../..;$(__sensitive)/sensitive/include;$(BaseDir)../port/include;$(BaseDir)source/include;$(BaseDir)operating_system/operating_system-windows/include/configuration_selection/$(Configuration);$(BaseDir)operating_system/operating_system-windows/configuration;$(BaseDir)operating_system/operating_system-windows/include;$(BaseDir)operating_system/operating_system-windows;$(BaseDir)operating_system/operating_system-windows_common;$(BaseDir)operating_system;$(BaseDir)source/app/_include;$(BaseDir)source/app/include;$(BaseDir)port/include;$(BaseDir);$(BaseDir)source;$(BaseDir)source/app;$(USERPROFILE)/software</PlatformIncludeDirectories>
   </PropertyGroup>
-  <Import Project="$(MSBuildThisFileDirectory)ProjectRootInstance.props" />
+  <Import Project="$(MSBuildThisFileDirectory)ProjectRootInstance.props" Condition="'$(ProjectRootInstancePropsImported)' == ''" />
   <PropertyGroup>
     <OutDir>$(BuildDir)$(__SYSTEM_AMBIENT_RELEASE_ARCHITECTURE)\$(Configuration)\</OutDir>
     <IntDir>$(TimeDir)intermediate\$(PlatformName)\$(Configuration)\$(RootNamespace)\$(ProjectName)\</IntDir>
