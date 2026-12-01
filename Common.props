@@ -16,7 +16,7 @@
   </PropertyGroup>
   <Import Project="$(MSBuildThisFileDirectory)ProjectRootInstance.props" />
   <PropertyGroup>
-    <OutDir>$(BuildDir)$(PlatformName)\$(Configuration)\</OutDir>
+    <OutDir>$(BuildDir)$(__SYSTEM_AMBIENT_RELEASE_ARCHITECTURE)\$(Configuration)\</OutDir>
     <IntDir>$(TimeDir)intermediate\$(PlatformName)\$(Configuration)\$(RootNamespace)\$(ProjectName)\</IntDir>
     <GenerateManifest>false</GenerateManifest>
   </PropertyGroup>
