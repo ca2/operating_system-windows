@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Imported last by port wrappers, after project-local legacy output paths.
+       Preserve the build helper's separate isolated dependency staging mode. -->
+  <PropertyGroup Condition="'$(StoragePortImportLibrary)' == ''">
+    <PortStorageRoot Condition="'$(PortStorageRoot)' == ''">$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..', '..', '..', 'operating_system', 'storage-windows'))</PortStorageRoot>
+    <PortStorageProfile>$(PortStorageRoot)\$(Platform)\$(Configuration)\third</PortStorageProfile>
+    <PortStorageBinaryDirectory>$(PortStorageProfile)\binary\</PortStorageBinaryDirectory>
+    <PortStorageLibraryDirectory>$(PortStorageProfile)\library\</PortStorageLibraryDirectory>
+    <PortStorageImportLibrary>$(PortStorageLibraryDirectory)$(TargetName).lib</PortStorageImportLibrary>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(StoragePortImportLibrary)' == '' And '$(ConfigurationType)' != 'Makefile'">
+    <OutDir>$(PortStorageBinaryDirectory)</OutDir>
+    <OutDir Condition="'$(ConfigurationType)' == 'StaticLibrary'">$(PortStorageLibraryDirectory)</OutDir>
+    <TargetDir>$(OutDir)</TargetDir>
+    <TargetPath>$(OutDir)$(TargetName)$(TargetExt)</TargetPath>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(StoragePortImportLibrary)' == '' And '$(ConfigurationType)' != 'Makefile'">
+    <Link>
+      <OutputFile>$(TargetPath)</OutputFile>
+      <ImportLibrary>$(PortStorageImportLibrary)</ImportLibrary>
+      <ProgramDatabaseFile>$(OutDir)$(TargetName).pdb</ProgramDatabaseFile>
+      <AdditionalLibraryDirectories>$(PortStorageLibraryDirectory);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+    </Link>
+    <Lib><OutputFile>$(TargetPath)</OutputFile></Lib>
+    <ClCompile Condition="'$(ProjectName)' == 'libfluidsynth' And '$(ConfigurationType)' == 'StaticLibrary'">
+      <PreprocessorDefinitions>FLUIDSYNTH_NOT_A_DLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <UndefinePreprocessorDefinitions>FLUIDSYNTH_DLL_EXPORTS;libfluidsynth_EXPORTS;%(UndefinePreprocessorDefinitions)</UndefinePreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <Target Name="ReportPortStorage" Condition="'$(StoragePortImportLibrary)' == ''">
+    <Message Importance="high" Text="PORT_STORAGE|$(MSBuildProjectName)|$(ConfigurationType)|$(TargetPath)|$(PortStorageImportLibrary)|$(NMakeOutput)" />
+  </Target>
+  <Target Name="VerifyPortStorageOutputs" AfterTargets="Build" Condition="'$(StoragePortImportLibrary)' == ''">
+    <Error Condition="'$(ConfigurationType)' != 'Makefile' And !Exists('$(TargetPath)')" Text="Missing port output: $(TargetPath)" />
+    <Error Condition="'$(ConfigurationType)' == 'DynamicLibrary' And !Exists('$(PortStorageImportLibrary)')" Text="Missing port import library: $(PortStorageImportLibrary)" />
+    <Error Condition="'$(ConfigurationType)' == 'Makefile' And '$(NMakeOutput)' != '' And !Exists('$(NMakeOutput)')" Text="Missing port makefile output: $(NMakeOutput)" />
+  </Target>
+</Project>
