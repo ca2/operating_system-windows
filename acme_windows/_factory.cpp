@@ -19,6 +19,7 @@
 #include "file_memory_map.h"
 #include "pipe.h"
 #include "console.h"
+#include "accessibility_application.h"
 //#include "file.h"
 //#include "acme/operating_system.h"
 
@@ -105,6 +106,7 @@ IMPLEMENT_FACTORY(acme_windows)
    pfactory->add_factory_item < ::acme_windows::pipe, ::operating_system::pipe >();
    //pfactory->add_factory_item < ::windows::file, ::file::file >();
    pfactory->add_factory_item < ::acme_windows::console, ::console::console >();
+   pfactory->add_factory_item < ::acme_windows::accessibility_application, ::accessibility::application >();
 
    //pfactory->add_factory_item < ::acme_windows::application, ::operating_system::application >();
    //pfactory->add_factory_item < ::acme_windows::main_window, ::operating_system::main_window >();

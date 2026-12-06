@@ -1404,7 +1404,9 @@ namespace acme_windows
 
          //   wstring wstr(name);
 
-         if (pathModule == pathProcessModule)
+         if (pathProcessModule.has_character()
+             && (path_system()->real_path_is_same(pathModule, pathProcessModule)
+                 || pathModule.case_insensitive_equals(pathProcessModule)))
          {
 
             processesidentifiers.add(dwProcess);
@@ -1511,24 +1513,46 @@ namespace acme_windows
 
       HANDLE hProcess = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, false, dwProcess);
 
-      if (hProcess == nullptr)
-      {
-
-         return "";
-
-      }
-
       WCHAR path[MAX_PATH * 4];
 
       string strPath;
 
-      if (GetModuleFileNameExW(hProcess, 0, path, sizeof(path) / sizeof(path[0])))
+      if (hProcess != nullptr)
       {
-         strPath = solve_relative(string(path));
+
+         if (GetModuleFileNameExW(hProcess, 0, path, sizeof(path) / sizeof(path[0])))
+         {
+
+            strPath = solve_relative(string(path));
+
+         }
+
+         ::CloseHandle(hProcess);
 
       }
 
-      ::CloseHandle(hProcess);
+      if (strPath.is_empty())
+      {
+
+         HANDLE hProcessLimited = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, dwProcess);
+
+         if (hProcessLimited != nullptr)
+         {
+
+            DWORD dwSize = sizeof(path) / sizeof(path[0]);
+
+            if (QueryFullProcessImageNameW(hProcessLimited, 0, path, &dwSize) && dwSize > 0)
+            {
+
+               strPath = solve_relative(string(path, dwSize));
+
+            }
+
+            ::CloseHandle(hProcessLimited);
+
+         }
+
+      }
 
       return strPath;
 
