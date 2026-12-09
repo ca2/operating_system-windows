@@ -20,7 +20,7 @@ set(FFMPEG_INSTALL_DIR "${default_ffmpeg_install}" CACHE PATH "Installed FFmpeg 
 option(FFMPEG_BUILD_PROGRAMS "Build optional FFmpeg CLI tools" OFF)
 option(FFMPEG_NETWORK "Enable FFmpeg network protocols" OFF)
 set(FFMPEG_EXTRA_CONFIGURE_ARGS "" CACHE STRING "FFmpeg codec/format configuration as a CMake list")
-set(CA2_FFMPEG_SOURCE_DIRECTORY "${CMAKE_SOURCE_DIR}/port/external_build/ffmpeg"
+set(CA2_FFMPEG_SOURCE_DIRECTORY "${CMAKE_SOURCE_DIR}/port/multimedia/ffmpeg"
     CACHE PATH "Standalone FFmpeg CMake project")
 # CMAKE_BUILD_TYPE and the compiler/toolchain are inherited from the parent.
 add_subdirectory("${CA2_FFMPEG_SOURCE_DIRECTORY}" "${CMAKE_CURRENT_BINARY_DIR}/external-ffmpeg")
