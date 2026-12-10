@@ -549,7 +549,7 @@ namespace acme_windows
          //   if (!string_ends(strV, "/") && !string_ends(strV, "\\"))
          //      strV += "/";
          //   str.replace("%CA2_ROOT%", strV);
-         //   str.replace("%PROJECT_DIR%", m_pathProjectDir);
+         //   str.replace("%PROJECT_ROOT%", m_pathProjectDir);
          //   str.replace("%NETNODE_ROOT%", strN);
          //   str.replace("%SDK1%", m_strSdk1);
          //   string strDest = m_strDynamicSourceStage / "front" / lpcszDest;
@@ -733,7 +733,7 @@ namespace acme_windows
          //if (!string_ends(strV, "/") && !string_ends(strV, "\\"))
          //   strV += "/";
          //str.find_replace("%CA2_ROOT%", strV);
-         //str.find_replace("%PROJECT_DIR%", m_pathProjectDir);
+         //str.find_replace("%PROJECT_ROOT%", m_pathProjectDir);
          //str.find_replace("%NETNODE_ROOT%", strN);
          //str.find_replace("%SDK1%", m_strSdk1);
          ////str.replace("%DVP%", strDVP_B);
@@ -792,7 +792,7 @@ namespace acme_windows
          // programming/compiler
    //      str.find_replace("%VS_VARS%", m_strContext);
    //      str.find_replace("%VS_VARS_PLAT2%", m_strPlat2);
-   //      str.find_replace("%PROJECT_DIR%", m_pathProjectDir);
+   //      str.find_replace("%PROJECT_ROOT%", m_pathProjectDir);
    //      str.find_replace("%SDK1%", m_strSdk1);
 
 
@@ -825,7 +825,7 @@ namespace acme_windows
 
          //      str.find_replace("%VS_VARS%",m_strContext);
          //      str.find_replace("%VS_VARS_PLAT2%",m_strPlat2);
-         //      str.find_replace("%PROJECT_DIR%", m_pathProjectDir);
+         //      str.find_replace("%PROJECT_ROOT%", m_pathProjectDir);
          //      str.find_replace("%PLATFORM%",m_strPlatform);
          //      str.find_replace("%STAGEPLATFORM%",m_strStagePlatform);
          //      //      str.find_replace("%LIBPLATFORM%", m_strLibPlatform);
