@@ -11,10 +11,9 @@ For x64 Debug, use `storage-windows/x64/Debug/binary` and
 `storage-windows/x64/Debug/library`. Do not introduce `third/binary` or
 `third/library`; third-party dependencies use the same directories as other
 projects built through these `_tool` scripts. Port projects using the shared
-`port_debug.props` and `port_release.props` retain their existing `third/binary`
-and `third/library` output layout; do not change those property sheets to apply
-this `_tool` convention. Shared library search paths must continue to support
-port libraries in `third/library`.
+`port_debug.props` and `port_release.props` also use `binary`, `library`, and
+`include` directly under the selected storage profile. Do not introduce new
+outputs in `third/*`. Legacy library search paths may remain for compatibility.
 
 Select architecture and configuration from the active build rather
 than hardcoding x64 or Debug for every build.
