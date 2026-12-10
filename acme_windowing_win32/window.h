@@ -32,6 +32,7 @@ namespace win32
             ::u8 m_uOpacity = 255;
             //HDC m_hdcScreen = nullptr;
             bool m_bNcActive;
+            volatile LONG m_lLayeredRedrawPosted = 0;
             //CreatableFromBase(window, ::micro::window_implementation);
             //bool m_bSizeMoveMode;
             //HWND m_hwnd;
@@ -83,6 +84,9 @@ namespace win32
             //void hide_window() override;
 
             virtual void _draw(HDC hdc);
+            virtual void _update_layered_window();
+
+            void set_translucent(bool bTranslucent) override;
 
             void display(::e_display edisplay, const ::user::activation &useractivation) override; 
 

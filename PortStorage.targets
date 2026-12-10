@@ -4,7 +4,7 @@
        Preserve the build helper's separate isolated dependency staging mode. -->
   <PropertyGroup Condition="'$(StoragePortImportLibrary)' == ''">
     <PortStorageRoot Condition="'$(PortStorageRoot)' == ''">$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..', '..', '..', 'operating_system', 'storage-windows'))</PortStorageRoot>
-    <PortStorageProfile>$(PortStorageRoot)\$(Platform)\$(Configuration)\third</PortStorageProfile>
+    <PortStorageProfile>$(PortStorageRoot)\$(Platform)\$(Configuration)</PortStorageProfile>
     <PortStorageBinaryDirectory>$(PortStorageProfile)\binary\</PortStorageBinaryDirectory>
     <PortStorageLibraryDirectory>$(PortStorageProfile)\library\</PortStorageLibraryDirectory>
     <PortStorageImportLibrary>$(PortStorageLibraryDirectory)$(TargetName).lib</PortStorageImportLibrary>

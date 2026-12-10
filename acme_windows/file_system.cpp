@@ -100,7 +100,8 @@ namespace acme_windows
 
       }
 
-      auto FILETIME = as_FILETIME(file_time(time - ::time::local_offset()));
+      // time already represents an absolute UTC instant; FILETIME uses UTC too.
+      auto FILETIME = as_FILETIME(file_time(time));
 
       fileinstance.set_file_time(nullptr, nullptr, &FILETIME);
            
