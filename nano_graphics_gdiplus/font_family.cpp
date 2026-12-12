@@ -42,10 +42,30 @@ namespace nano_graphics_gdiplus
       ::wstring wstrFontFamilyName(strFontFamilyName);
 
       m_pgdiplusfontfamily = ::as_pointer(new ::Gdiplus::FontFamily(wstrFontFamilyName));
-#if defined(__REACTOS__)
       if (m_pgdiplusfontfamily->GetLastStatus() != ::Gdiplus::Ok)
-         m_pgdiplusfontfamily = ::as_pointer(new ::Gdiplus::FontFamily(L"Tahoma"));
+      {
+         if (m_efont == e_font_monospace
+            || m_efont == e_font_monospace_ui
+            || m_efont == e_font_monospace_ex
+            || m_efont == e_font_monospace_fx)
+         {
+            m_pgdiplusfontfamily = ::as_pointer(new ::Gdiplus::FontFamily(L"Consolas"));
+            if (m_pgdiplusfontfamily->GetLastStatus() != ::Gdiplus::Ok)
+            {
+               m_pgdiplusfontfamily = ::as_pointer(new ::Gdiplus::FontFamily(L"Courier New"));
+            }
+            if (m_pgdiplusfontfamily->GetLastStatus() != ::Gdiplus::Ok)
+            {
+               m_pgdiplusfontfamily = ::as_pointer(Gdiplus::FontFamily::GenericMonospace()->Clone());
+            }
+         }
+#if defined(__REACTOS__)
+         else
+         {
+            m_pgdiplusfontfamily = ::as_pointer(new ::Gdiplus::FontFamily(L"Tahoma"));
+         }
 #endif
+      }
       
 
    }
