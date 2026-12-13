@@ -3426,6 +3426,12 @@ namespace acme_windows
          process->m_dwCreationFlags |= CREATE_NO_WINDOW;
       }
       process->call_create_process(scopedstr);
+      if (!bInteractive && process->m_hInWr)
+      {
+         // No input is supplied on this path. Let children reading stdin see EOF.
+         ::CloseHandle(process->m_hInWr);
+         process->m_hInWr = nullptr;
+      }
       process->wait_process(nullptr, true, memorydumpfunction);
       return process->m_iExitCode;
    }
