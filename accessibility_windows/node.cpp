@@ -328,7 +328,16 @@ namespace acme_windows
    ::file::path node::get_default_base_integration_folder()
    {
 
-      return directory_system()->system_drive() / "integration" / "_____";
+      auto strIntegrationRoot = get_environment_variable("CA2_INTEGRATION_ROOT");
+      strIntegrationRoot.trim();
+
+      auto pathIntegrationRoot = directory_system()->home() / "integration";
+      if (strIntegrationRoot.has_character())
+      {
+         pathIntegrationRoot = strIntegrationRoot;
+      }
+
+      return pathIntegrationRoot / "_____";
 
    }
 
