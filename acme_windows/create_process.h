@@ -24,6 +24,7 @@ namespace acme_windows
       PROCESS_INFORMATION m_pi = {};
       ::memory m_memoryAttrList;
       bool m_bInteractive = false;
+      ::function < ::string() > m_terminalInput;
 
       // === 2. Create PTY ===
 #ifdef __REACTOS__

@@ -598,7 +598,8 @@ namespace acme_windows
 
          DWORD dwState = PIPE_NOWAIT;
 
-         SetNamedPipeHandleState(m_hInWr, &dwState, nullptr, nullptr);
+         if (!SetNamedPipeHandleState(m_hInWr, &dwState, nullptr, nullptr) && m_terminalInput)
+            throw ::exception(error_not_supported, "Nonblocking ConPTY input is unavailable");
 
       }
 
@@ -1112,6 +1113,7 @@ namespace acme_windows
       HANDLE handlesConsole[2] = { hConsole, m_pi.hProcess };
 
       string_array straOutput;
+      ::string pendingTerminalInput;
 
       ::i32 iEmptyCycles = 0;
 
@@ -1331,7 +1333,19 @@ namespace acme_windows
          }
          while (dwReadOut > 0 || dwReadErr > 0);
 
-         if(m_bInteractive)
+         if (m_terminalInput && !bFinished)
+         {
+            if (pendingTerminalInput.is_empty())
+               pendingTerminalInput = m_terminalInput();
+            if (pendingTerminalInput.has_character())
+            {
+               DWORD written = 0;
+               if (WriteFile(m_hInWr, pendingTerminalInput.c_str(),
+                  static_cast<DWORD>(pendingTerminalInput.size()), &written, nullptr) && written)
+                  pendingTerminalInput = pendingTerminalInput.substr(written);
+            }
+         }
+         else if (m_bInteractive && !m_terminalInput && !bFinished)
          {
 
             INPUT_RECORD rec;
@@ -1434,9 +1448,9 @@ namespace acme_windows
 
          }
 
-         if (tracefunction
+         if ((m_terminalInput && !::task_get_run()) || (tracefunction
             && !tracefunction.timeout().is_infinite()
-            && m_timeStart.elapsed() > tracefunction.timeout())
+            && m_timeStart.elapsed() > tracefunction.timeout()))
          {
 
             break;

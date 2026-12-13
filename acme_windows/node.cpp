@@ -3418,6 +3418,36 @@ namespace acme_windows
    }
 
 
+   bool node::run_terminal_command(const ::scoped_string & command, const ::file::path & directory,
+      const trace_function & trace, const ::function < ::string() > & input,
+      const memory_dump_function & output, ::i32 & exitCode)
+   {
+#if defined(__REACTOS__)
+      return false;
+#else
+      auto process = create_newø < ::acme_windows::create_process >();
+      process->m_bInteractive = true;
+      process->m_terminalInput = input;
+      process->m_pathWorkingDirectory = directory;
+      try
+      {
+         process->initialize_stdout();
+         process->initialize_stdin();
+         process->prepare();
+         process->call_create_process(command);
+      }
+      catch (...)
+      {
+         // A failed launch has no running step. The caller can use pipe capture.
+         return false;
+      }
+      process->wait_process(trace, true, output);
+      exitCode = process->m_iExitCode;
+      return true;
+#endif
+   }
+
+
    ::i32 node::command_system_memory(const ::scoped_string& scopedstr, bool bInteractive, const memory_dump_function& memorydumpfunction, const ::file::path& pathWorkingDirectory, ::e_display edisplay)
    {
       auto process = create_newø < ::acme_windows::create_process >();
