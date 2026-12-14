@@ -5099,6 +5099,12 @@ namespace acme_windows
          return "gdiplus";
 
       }
+      else if (scopedstrComponentName == "nano_audio")
+      {
+
+         return "windows";
+
+      }
 
       return ::acme_windows_common::node::default_component_implementation(scopedstrComponentName);
 
