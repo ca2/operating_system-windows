@@ -22,10 +22,10 @@ namespace music
          public:
 
 
-            string_array_base         m_straDeviceOut;
-            string_array_base         m_straDeviceIn;
+            string_array_base                            m_straDeviceOut;
+            string_array_base                            m_straDeviceIn;
 
-            ::particle_pointer      m_pparticleMidiMutex;
+            ::pointer < ::parallelization::mutex >       m_pmutexMidi;
 
 
             midi();
@@ -35,7 +35,7 @@ namespace music
             void initialize(::particle* pparticle) override;
 
 
-            ::particle* get_midi_mutex() { return m_pparticleMidiMutex; }
+            ::particle* get_midi_mutex() { return m_pmutexMidi; }
 
 
 

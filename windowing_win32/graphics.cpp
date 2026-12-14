@@ -66,7 +66,7 @@ namespace windowing_win32
       if (::is_null(pwindow->m_pmutexBufferSizeAndPosition))
       {
 
-         pwindow->m_pmutexBufferSizeAndPosition = node()->create_mutex();
+         pwindow->m_pmutexBufferSizeAndPosition = create_newø<::parallelization::mutex>();
 
       }
 
