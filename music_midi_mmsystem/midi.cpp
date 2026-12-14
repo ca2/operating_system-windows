@@ -57,7 +57,7 @@ namespace music
 
             defer_create_synchronization();
 
-            m_pparticleMidiMutex = node()->create_mutex();
+            m_pparticleMidiMutex = create_newø<::parallelization::mutex>();;
 
          }
 
