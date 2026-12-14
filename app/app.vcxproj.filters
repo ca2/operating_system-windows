@@ -7,9 +7,6 @@
     <Filter Include="Resource Files">
       <UniqueIdentifier>{2899d28d-7c55-4cb4-8f88-6779815ffd9b}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header Files">
-      <UniqueIdentifier>{83692190-225e-487e-9b37-09a08e9e2490}</UniqueIdentifier>
-    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="app.rc">
@@ -30,7 +27,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="platform.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
