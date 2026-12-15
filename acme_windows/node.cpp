@@ -5017,6 +5017,9 @@ namespace acme_windows
    ::string node::default_component_implementation(const ::scoped_string& scopedstrComponentName)
    {
 
+      if (scopedstrComponentName == "secure_store")
+         return "wincred";
+
       if (scopedstrComponentName == "nano_speech"
          || scopedstrComponentName == "text_to_speech")
       {

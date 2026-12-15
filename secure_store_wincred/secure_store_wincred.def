@@ -1,0 +1,3 @@
+LIBRARY "secure_store_wincred"
+EXPORTS
+   secure_store_wincred_factory
