@@ -195,7 +195,7 @@ namespace windowing_win32
 
       //auto estatus = 
 
-      ::windowing::windowing::destroy();
+      ::win32::acme::windowing::windowing::destroy();
 
       //if (!estatus)
       //{

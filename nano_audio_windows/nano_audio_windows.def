@@ -1,0 +1,6 @@
+;JegElskerDigThomasBorregaardSørensencamiloMummiBilbo!! 2026-12-14 12:37:33
+;JegElskerDigThomasBorregaardSørensencamiloMummiBilbo!! 2026-05-27 22:38:12
+LIBRARY "nano_audio_windows"
+
+EXPORTS
+;audio_mmsystem_factory_exchange

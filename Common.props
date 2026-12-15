@@ -3,7 +3,6 @@
   <ImportGroup Label="PropertySheets" />
   <Import Project="$(MSBuildThisFileDirectory)ApplicationBuildHelperCaller.props" Condition="'$(ApplicationBuildHelperCommand)' == ''" />
   <PropertyGroup Label="UserMacros">
-    <ApplicationBuildHelperCommand>$(USERPROFILE)\code\operating_system\tool\bin\application_build_helper</ApplicationBuildHelperCommand>
     <BaseDir>$(SolutionDir)..\</BaseDir>
     <BuildDir>$(BaseDir)build\</BuildDir>
     <TimeDir>$(BaseDir)time-windows\</TimeDir>

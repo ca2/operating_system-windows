@@ -71,6 +71,7 @@ namespace nano_graphics_gdiplus
        &ealign) override;
       //::i32_size get_text_extents(const ::scoped_string &scopedstr, ::nano::graphics::font *pnanofont) override;
       ::f64_size get_text_extents(const ::scoped_string &scopedstr) override;
+      ::f64_rectangle get_text_ink_bounds(const ::scoped_string &scopedstr) override;
       //void rectangle(const ::f64_rectangle &rectangle, ::nano::graphics::brush *pnanobrush,
         //             ::nano::graphics::pen *pnanopen) override;
        void rectangle(const ::f64_rectangle &rectangle) override;
@@ -92,6 +93,9 @@ namespace nano_graphics_gdiplus
 
 
       void translate(::f64 x, ::f64 y) override;
+
+      void intersect_clip(const ::f64_rectangle & rectangle) override;
+      void reset_clip() override;
 
       //void do_path(::nano::graphics::path *pdraw2dpath, ::nano::graphics::brush *pdraw2dbrush,
         //           ::nano::graphics::pen *pdraw2dpen) override;

@@ -567,7 +567,7 @@ return false;
 
          ::cast < ::windows::windowing > pwindowing = system()->acme_windowing();
          
-         pwindowing->m_windowmap[hwnd].release();
+         pwindowing->_set_hwnd_window(hwnd, nullptr);
 
          hwnd = nullptr;
 

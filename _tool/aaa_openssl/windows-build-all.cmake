@@ -13,7 +13,7 @@ else()
 endif()
 set(OPENSSL_VERSION "${ca2_openssl_version}" CACHE STRING "OpenSSL release required by windows-build-all")
 set(OPENSSL_INSTALL_DIR "${default_openssl_install}" CACHE PATH "Installed OpenSSL SDK")
-set(CA2_OPENSSL_SOURCE_DIRECTORY "${CMAKE_SOURCE_DIR}/port/external_build/openssl"
+set(CA2_OPENSSL_SOURCE_DIRECTORY "${CMAKE_SOURCE_DIR}/port/common/openssl"
     CACHE PATH "Standalone OpenSSL CMake project")
 add_subdirectory("${CA2_OPENSSL_SOURCE_DIRECTORY}" "${CMAKE_CURRENT_BINARY_DIR}/external-openssl")
 # Application directories are added after port/. Prefer this SDK's generated

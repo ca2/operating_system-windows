@@ -124,7 +124,7 @@ namespace innate_ui_win32
 
          auto hwnd = ::as_HWND(this->operating_system_window());
 
-         pwindowing->m_windowmap[hwnd] = this;
+         pwindowing->_set_hwnd_window(hwnd, this);
 
          SetWindowLongPtr(hwnd, GWLP_WNDPROC, (LPARAM) & ::windows::window::s_window_procedure);
 

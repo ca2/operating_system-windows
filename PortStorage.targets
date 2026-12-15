@@ -4,9 +4,10 @@
        Preserve the build helper's separate isolated dependency staging mode. -->
   <PropertyGroup Condition="'$(StoragePortImportLibrary)' == ''">
     <PortStorageRoot Condition="'$(PortStorageRoot)' == ''">$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..', '..', '..', 'operating_system', 'storage-windows'))</PortStorageRoot>
-    <PortStorageProfile>$(PortStorageRoot)\$(Platform)\$(Configuration)\third</PortStorageProfile>
+    <PortStorageProfile>$(PortStorageRoot)\$(Platform)\$(Configuration)</PortStorageProfile>
     <PortStorageBinaryDirectory>$(PortStorageProfile)\binary\</PortStorageBinaryDirectory>
     <PortStorageLibraryDirectory>$(PortStorageProfile)\library\</PortStorageLibraryDirectory>
+    <PortStorageIncludeDirectory>$(PortStorageProfile)\include\</PortStorageIncludeDirectory>
     <PortStorageImportLibrary>$(PortStorageLibraryDirectory)$(TargetName).lib</PortStorageImportLibrary>
   </PropertyGroup>
   <PropertyGroup Condition="'$(StoragePortImportLibrary)' == '' And '$(ConfigurationType)' != 'Makefile'">
@@ -28,6 +29,10 @@
       <UndefinePreprocessorDefinitions>FLUIDSYNTH_DLL_EXPORTS;libfluidsynth_EXPORTS;%(UndefinePreprocessorDefinitions)</UndefinePreprocessorDefinitions>
     </ClCompile>
   </ItemDefinitionGroup>
+  <Target Name="StagePortStorageHeaders" AfterTargets="Build" Condition="'$(StoragePortImportLibrary)' == '' And '$(ConfigurationType)' != 'Makefile'">
+    <ItemGroup><PortPublicHeader Include="$(ProjectDir)include\**\*" /></ItemGroup>
+    <Copy SourceFiles="@(PortPublicHeader)" DestinationFiles="@(PortPublicHeader->'$(PortStorageIncludeDirectory)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
   <Target Name="ReportPortStorage" Condition="'$(StoragePortImportLibrary)' == ''">
     <Message Importance="high" Text="PORT_STORAGE|$(MSBuildProjectName)|$(ConfigurationType)|$(TargetPath)|$(PortStorageImportLibrary)|$(NMakeOutput)" />
   </Target>

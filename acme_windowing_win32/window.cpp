@@ -308,6 +308,13 @@ namespace win32
 
             }
 
+            if (is_translucent())
+            {
+
+               iExStyle |= WS_EX_LAYERED;
+
+            }
+
             HWND hwnd = CreateWindowEx(
                (DWORD) iExStyle,
                windowclass.m_wstrClassName,
@@ -437,6 +444,13 @@ namespace win32
                      ShowWindow(hwnd, SW_SHOW);
                      break;
                }
+
+               if (edisplay != e_display_hide && is_translucent())
+               {
+
+                  _update_layered_window();
+
+               }
             });
 
          }
@@ -478,6 +492,148 @@ namespace win32
             ::SelectObject(hdc, hpenOld);
             ::SelectObject(hdc, hfontOld);
             ::SelectObject(hdc, hbrushOld);
+
+         }
+
+
+         void window::set_translucent(bool bTranslucent)
+         {
+
+            ::acme::windowing::window::set_translucent(bTranslucent);
+
+            if (_is_window())
+            {
+
+               if (bTranslucent)
+               {
+
+                  _modify_ex_style(0, WS_EX_LAYERED, SWP_FRAMECHANGED);
+
+               }
+               else
+               {
+
+                  _modify_ex_style(WS_EX_LAYERED, 0, SWP_FRAMECHANGED);
+
+               }
+
+               post_redraw();
+
+            }
+
+         }
+
+
+         void window::_update_layered_window()
+         {
+
+            if (!m_pacmeuserinteraction || !m_pacmeuserinteraction->m_bNanoPaint)
+            {
+
+               return;
+
+            }
+
+            auto hwnd = ::as_HWND(this->operating_system_window());
+
+            if (!::IsWindow(hwnd))
+            {
+
+               return;
+
+            }
+
+            RECT rcWindow{};
+
+            if (!::GetWindowRect(hwnd, &rcWindow))
+            {
+
+               return;
+
+            }
+
+            int iWidth = rcWindow.right - rcWindow.left;
+            int iHeight = rcWindow.bottom - rcWindow.top;
+
+            if (iWidth <= 0 || iHeight <= 0)
+            {
+
+               return;
+
+            }
+
+            HDC hdcScreen = ::GetDC(nullptr);
+
+            if (!hdcScreen)
+            {
+
+               return;
+
+            }
+
+            HDC hdcMem = ::CreateCompatibleDC(hdcScreen);
+
+            if (!hdcMem)
+            {
+
+               ::ReleaseDC(nullptr, hdcScreen);
+
+               return;
+
+            }
+
+            BITMAPINFO bmi{};
+            bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+            bmi.bmiHeader.biWidth = iWidth;
+            bmi.bmiHeader.biHeight = -iHeight; // top-down 32bpp DIB for premultiplied ARGB
+            bmi.bmiHeader.biPlanes = 1;
+            bmi.bmiHeader.biBitCount = 32;
+            bmi.bmiHeader.biCompression = BI_RGB;
+
+            void * pBits = nullptr;
+            HBITMAP hbitmap = ::CreateDIBSection(hdcScreen, &bmi, DIB_RGB_COLORS, &pBits, nullptr, 0);
+
+            if (hbitmap && pBits)
+            {
+
+               ::memory_set(pBits, 0, (memsize)iWidth * (memsize)iHeight * 4);
+
+               HGDIOBJ hbitmapOld = ::SelectObject(hdcMem, hbitmap);
+
+               {
+
+                  system()->do_graphics_factory();
+
+                  constructø(m_pnanodevice);
+
+                  m_pnanodevice->attach(pBits, { iWidth, iHeight }, 1);
+
+                  on_window_paint(m_pnanodevice);
+
+                  m_pnanodevice.release();
+
+               }
+
+               POINT ptDst{ rcWindow.left, rcWindow.top };
+               SIZE sizeWnd{ iWidth, iHeight };
+               POINT ptSrc{ 0, 0 };
+               BLENDFUNCTION blend{};
+               blend.BlendOp = AC_SRC_OVER;
+               blend.BlendFlags = 0;
+               blend.SourceConstantAlpha = m_uOpacity;
+               blend.AlphaFormat = AC_SRC_ALPHA;
+
+               ::UpdateLayeredWindow(hwnd, hdcScreen, &ptDst, &sizeWnd, hdcMem, &ptSrc, 0, &blend, ULW_ALPHA);
+
+               ::SelectObject(hdcMem, hbitmapOld);
+
+               ::DeleteObject(hbitmap);
+
+            }
+
+            ::DeleteDC(hdcMem);
+
+            ::ReleaseDC(nullptr, hdcScreen);
 
          }
 
@@ -1139,6 +1295,19 @@ namespace win32
 
                   HDC hdcWindow = BeginPaint(hwnd, &paintstruct);
 
+                  if (is_translucent())
+                  {
+
+                     EndPaint(hwnd, &paintstruct);
+
+                     _update_layered_window();
+
+                     lresult = 0;
+
+                     return true;
+
+                  }
+
                   HDC hdc = ::CreateCompatibleDC(hdcWindow);
 
                   ::i32_rectangle rectangleX;
@@ -1156,6 +1325,8 @@ namespace win32
                      hdc, 0, 0, SRCCOPY);
 
                   hbitmapOld = ::SelectObject(hdc, hbitmapOld);
+
+                  ::DeleteObject(hbitmap);
 
                   ::DeleteDC(hdc);
                   EndPaint(hwnd, &paintstruct);
@@ -1463,6 +1634,15 @@ namespace win32
          void window::redraw()
          {
 
+            if (is_translucent())
+            {
+
+               post_redraw();
+
+               return;
+
+            }
+
             auto hwnd = ::as_HWND(this->operating_system_window());
 
             ::RedrawWindow(hwnd, nullptr, nullptr, RDW_UPDATENOW | RDW_INVALIDATE);
@@ -1472,6 +1652,27 @@ namespace win32
 
          void window::post_redraw(bool bAscendants)
          {
+
+            if (is_translucent())
+            {
+
+               if (::InterlockedCompareExchange(&m_lLayeredRedrawPosted, 1, 0) == 0)
+               {
+
+                  user_post([this]()
+                  {
+
+                     ::InterlockedExchange(&m_lLayeredRedrawPosted, 0);
+
+                     _update_layered_window();
+
+                  });
+
+               }
+
+               return;
+
+            }
 
             auto hwnd = ::as_HWND(this->operating_system_window());
 
@@ -1483,12 +1684,30 @@ namespace win32
          void window::window_invalidate_rect(const i32_rectangle *prectangle, bool bErase)
          {
 
+            if (is_translucent())
+            {
+
+               post_redraw();
+
+               return;
+
+            }
+
             ::windows::window::window_invalidate_rect(prectangle, bErase);
 
          }
 
          void window::update_window()
          {
+
+            if (is_translucent())
+            {
+
+               post_redraw();
+
+               return;
+
+            }
 
             ::windows::window::update_window();
 

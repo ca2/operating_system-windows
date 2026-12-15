@@ -245,6 +245,7 @@ namespace acme_windows
       //void open_url(const ::scoped_string & scopedstrUrl) override; //
       //void command_system(string_array_base & straOutput, ::i32 & iExitCode, const scoped_string & str, enum_command_system ecommandsystem = e_command_system_none, const class time & timeTimeout = ::time::infinity(), ::particle * pparticleSynchronization = nullptr, ::file::file * pfileLog = nullptr) override;
       virtual ::i32 _command_system(const ::scoped_string& scopedstr, const ::scoped_string& scopedstrCommand, const trace_function& tracefunction, const ::file::path& pathWorkingDirectory, ::e_display edisplay, bool bInteractive);
+      bool run_terminal_command(const ::scoped_string & command, const ::file::path & directory, const trace_function & trace, const ::function < ::string() > & input, const memory_dump_function & output, ::i32 & exitCode) override;
       ::i32 command_system(const ::scoped_string& scopedstr, const trace_function& tracefunction = nullptr, const ::file::path& pathWorkingDirectory = {}, ::e_display edisplay = e_display_none) override;
       ::i32 command_system_memory(const ::scoped_string& scopedstr, bool bInteractive = false, const memory_dump_function& memorydumpfunction = nullptr, const ::file::path& pathWorkingDirectory = {}, ::e_display edisplay = e_display_none) override;
       //::i32 command_system(const ::scoped_string& scopedstr, const class ::time& timeOut = 15_min) override;

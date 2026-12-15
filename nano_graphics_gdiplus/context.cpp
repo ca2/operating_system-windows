@@ -144,6 +144,25 @@ namespace nano_graphics_gdiplus
          m_size = size;
 
       }
+      else if (iType == 1)
+      {
+
+         m_hdc = nullptr;
+
+         m_pgdiplusbitmapMemory = ::as_pointer(new ::Gdiplus::Bitmap(
+            size.cx,
+            size.cy,
+            size.cx * 4,
+            PixelFormat32bppPARGB,
+            (::BYTE *)posdata));
+
+         m_pgdiplusgraphics = ::as_pointer(new ::Gdiplus::Graphics(m_pgdiplusbitmapMemory));
+
+         m_pgdiplusgraphics->SetTextRenderingHint(::Gdiplus::TextRenderingHintAntiAliasGridFit);
+
+         m_size = size;
+
+      }
       else
       {
 
@@ -209,9 +228,18 @@ namespace nano_graphics_gdiplus
 
        
       
-       Gdiplus::StringFormat sf;
+       const bool bInkAlign = (edrawtext & e_draw_text_ink_align) != 0;
 
-       if (ealign & e_align_right)
+       Gdiplus::StringFormat sf(bInkAlign
+          ? Gdiplus::StringFormat::GenericTypographic()
+          : Gdiplus::StringFormat::GenericDefault());
+
+       if (bInkAlign)
+       {
+          // For ink alignment we position the origin explicitly using glyph ink bounds.
+          sf.SetAlignment(Gdiplus::StringAlignmentNear);
+       }
+       else if (ealign & e_align_right)
        {
           sf.SetAlignment(Gdiplus::StringAlignmentFar);
        }
@@ -248,6 +276,32 @@ namespace nano_graphics_gdiplus
        ::Gdiplus::RectF rectfText;
 
        ::copy(rectfText, rectangleText);
+
+       if (bInkAlign && wstr.has_character())
+       {
+          auto inkBounds = get_text_ink_bounds(scopedstr);
+          if (inkBounds.width() > 0.0)
+          {
+             Gdiplus::REAL fShiftX = 0.0f;
+             if (ealign & e_align_right)
+             {
+                fShiftX = rectfText.Width - (Gdiplus::REAL)inkBounds.right;
+             }
+             else if (ealign & e_align_horizontal_center)
+             {
+                fShiftX = (rectfText.Width - (Gdiplus::REAL)inkBounds.width()) * 0.5f - (Gdiplus::REAL)inkBounds.left;
+             }
+             else
+             {
+                fShiftX = -(Gdiplus::REAL)inkBounds.left;
+             }
+             rectfText.X += fShiftX;
+             if (fShiftX < 0.0f)
+             {
+                rectfText.Width -= fShiftX;
+             }
+          }
+       }
 
        m_pgdiplusgraphics->DrawString(
        wstr, (INT) wstr.length(),
@@ -333,20 +387,65 @@ namespace nano_graphics_gdiplus
          ::Gdiplus::PointF(0.f, 0.f), &bounds);
 
       return {bounds.Width, bounds.Height};
+   }
 
-      /*::SelectObject(m_hdc, (HFONT)pnanofont->operating_system_data());
 
-      wstring wstr(scopedstr);
+   ::f64_rectangle context::get_text_ink_bounds(const ::scoped_string &scopedstr)
+   {
 
-      ::SIZE size;
+      ::cast<::nano_graphics_gdiplus::font> pnanographicsgdiplusfont = m_pnanographicsgdiplusfont;
 
-      if (!::GetTextExtentPoint32W(m_hdc, wstr, (::i32)wstr.length(), &size))
+      if (!pnanographicsgdiplusfont || !pnanographicsgdiplusfont->m_pgdiplusfont)
       {
-
-         throw ::exception(error_failed);
+         return {};
       }
 
-      return {size.cx, size.cy};*/
+      ::wstring wstrText(scopedstr);
+
+      if (wstrText.is_empty())
+      {
+         return {};
+      }
+
+      auto pgdiplusfont = pnanographicsgdiplusfont->m_pgdiplusfont;
+
+      Gdiplus::FontFamily family;
+      if (pgdiplusfont->GetFamily(&family) != Gdiplus::Ok)
+      {
+         auto size = get_text_extents(scopedstr);
+         return { 0.0, 0.0, size.cx, size.cy };
+      }
+
+      Gdiplus::REAL fEmSize = pgdiplusfont->GetSize();
+      if (pgdiplusfont->GetUnit() == Gdiplus::UnitPoint && m_pgdiplusgraphics)
+      {
+         fEmSize = fEmSize * (m_pgdiplusgraphics->GetDpiY() / 72.0f);
+      }
+
+      Gdiplus::GraphicsPath path;
+      path.AddString(
+         wstrText.c_str(),
+         (INT)wstrText.length(),
+         &family,
+         pgdiplusfont->GetStyle(),
+         fEmSize,
+         Gdiplus::PointF(0.0f, 0.0f),
+         Gdiplus::StringFormat::GenericTypographic());
+
+      Gdiplus::RectF rectfBounds;
+      if (path.GetBounds(&rectfBounds) == Gdiplus::Ok && rectfBounds.Width > 0.0f)
+      {
+         return {
+            (double)rectfBounds.X,
+            (double)rectfBounds.Y,
+            (double)(rectfBounds.X + rectfBounds.Width),
+            (double)(rectfBounds.Y + rectfBounds.Height)
+         };
+      }
+
+      auto size = get_text_extents(scopedstr);
+      return { 0.0, 0.0, size.cx, size.cy };
+
    }
 
 
@@ -608,6 +707,32 @@ namespace nano_graphics_gdiplus
          m_pgdiplusgraphics->DrawPath(pgdipluspen, pgdiplusgraphicspath);
 
       }
+
+   }
+
+
+   void context::intersect_clip(const ::f64_rectangle & rectangle)
+   {
+
+      if (!m_pgdiplusgraphics) return;
+
+      ::Gdiplus::RectF rect(
+         (::Gdiplus::REAL)rectangle.left,
+         (::Gdiplus::REAL)rectangle.top,
+         (::Gdiplus::REAL)rectangle.width(),
+         (::Gdiplus::REAL)rectangle.height());
+
+      m_pgdiplusgraphics->SetClip(rect, ::Gdiplus::CombineModeIntersect);
+
+   }
+
+
+   void context::reset_clip()
+   {
+
+      if (!m_pgdiplusgraphics) return;
+
+      m_pgdiplusgraphics->ResetClip();
 
    }
 

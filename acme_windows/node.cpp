@@ -436,7 +436,16 @@ namespace acme_windows
    ::file::path node::get_default_base_integration_folder()
    {
 
-      return directory_system()->system_drive() / "integration" / "_____";
+      auto strIntegrationRoot = get_environment_variable("CA2_INTEGRATION_ROOT");
+      strIntegrationRoot.trim();
+
+      auto pathIntegrationRoot = directory_system()->home() / "integration";
+      if (strIntegrationRoot.has_character())
+      {
+         pathIntegrationRoot = strIntegrationRoot;
+      }
+
+      return pathIntegrationRoot / "_____";
 
    }
 
@@ -2870,7 +2879,30 @@ namespace acme_windows
    void node::node_main()
    {
 
-      return ::platform::node::node_main();
+      auto psystem = system();
+
+      if (psystem->m_pfnImplement || ::system()->is_console())
+      {
+
+         node_implement_main();
+
+         return;
+
+      }
+
+      on_start_system();
+
+      auto prequest = psystem->m_papplication->get_command_line_request();
+
+      psystem->post_request(prequest);
+
+      // Finish the generic node startup before entering the windowing main
+      // loop. This posts the application's initial request through the
+      // generic windowing interface, allowing the app task to create its
+      // first window while the main thread pumps native events.
+      //psystem->node_did_finish_launching();
+
+      on_system_main();
 
    }
 
@@ -3409,6 +3441,36 @@ namespace acme_windows
    }
 
 
+   bool node::run_terminal_command(const ::scoped_string & command, const ::file::path & directory,
+      const trace_function & trace, const ::function < ::string() > & input,
+      const memory_dump_function & output, ::i32 & exitCode)
+   {
+#if defined(__REACTOS__)
+      return false;
+#else
+      auto process = create_newø < ::acme_windows::create_process >();
+      process->m_bInteractive = true;
+      process->m_terminalInput = input;
+      process->m_pathWorkingDirectory = directory;
+      try
+      {
+         process->initialize_stdout();
+         process->initialize_stdin();
+         process->prepare();
+         process->call_create_process(command);
+      }
+      catch (...)
+      {
+         // A failed launch has no running step. The caller can use pipe capture.
+         return false;
+      }
+      process->wait_process(trace, true, output);
+      exitCode = process->m_iExitCode;
+      return true;
+#endif
+   }
+
+
    ::i32 node::command_system_memory(const ::scoped_string& scopedstr, bool bInteractive, const memory_dump_function& memorydumpfunction, const ::file::path& pathWorkingDirectory, ::e_display edisplay)
    {
       auto process = create_newø < ::acme_windows::create_process >();
@@ -3426,6 +3488,12 @@ namespace acme_windows
          process->m_dwCreationFlags |= CREATE_NO_WINDOW;
       }
       process->call_create_process(scopedstr);
+      if (!bInteractive && process->m_hInWr)
+      {
+         // No input is supplied on this path. Let children reading stdin see EOF.
+         ::CloseHandle(process->m_hInWr);
+         process->m_hInWr = nullptr;
+      }
       process->wait_process(nullptr, true, memorydumpfunction);
       return process->m_iExitCode;
    }
@@ -5032,6 +5100,12 @@ namespace acme_windows
 
          //return "gdi";
          return "gdiplus";
+
+      }
+      else if (scopedstrComponentName == "nano_audio")
+      {
+
+         return "windows";
 
       }
 
