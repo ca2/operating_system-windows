@@ -37,12 +37,12 @@ namespace acme_windows
       //__creatable_from_base(os_watch, ::file::watch);
 
 
-      OVERLAPPED           m_overlapped;
-      HANDLE               m_hDirectory;
+      OVERLAPPED           m_overlapped{};
+      HANDLE               m_hDirectory = INVALID_HANDLE_VALUE;
       ::u8                 m_buffer[32 * 1024];
       LPARAM               m_lparam;
       DWORD                m_dwNotify;
-      bool                 m_bRefresh;
+      bool                 m_bReadPending = false;
 
 
       file_watch();
@@ -50,7 +50,7 @@ namespace acme_windows
 
       bool open(const ::file::path & pathFolder, bool bRecursive) override;
 
-      static void CALLBACK callback(DWORD dwErrorCode, DWORD dwNumberOfBytesTransfered, LPOVERLAPPED pOverlapped);
+      void dispatch_changes(DWORD bytesTransferred);
 
       bool file_watch_step() override;
 
