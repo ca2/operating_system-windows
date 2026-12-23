@@ -108,12 +108,12 @@ namespace acme_windows
    }
 
 
-   ::file::path directory_system::application_data_base()
-   {
+   //::file::path directory_system::application_data_base()
+   //{
 
-      return roaming();
+   //   return roaming();
 
-   }
+   //}
 
 
    ::file::path directory_system::roaming()
@@ -149,18 +149,18 @@ namespace acme_windows
    }
 
 
-   ::file::path directory_system::config()
-   {
+   //::file::path directory_system::config()
+   //{
 
-      return ca2roaming() / "config";
+   //   return ca2roaming() / "config";
 
-   }
+   //}
 
 
    ::file::path directory_system::local()
    {
 
-      return ca2roaming() / "local";
+      return _get_known_folder(FOLDERID_LocalAppData);
 
    }
 
@@ -310,7 +310,7 @@ pacmedir->roaming();
 
       character_count iFind = scopedstrAppId.find_index('/');
 
-      path = ca2roaming();
+      path = local();
 
       path /= "_matter";
 
@@ -383,12 +383,12 @@ pacmedir->roaming();
    }
 
 
-   ::file::path directory_system::beforeca2()
-   {
+   //::file::path directory_system::beforeca2()
+   //{
 
-      return ::file_path_folder(install());
+   //   return ::file_path_folder(install());
 
-   }
+   //}
 
 
 
@@ -486,12 +486,12 @@ pacmedir->roaming();
    }
 
 
-   ::file::path directory_system::ca2appdata()
-   {
+   //::file::path directory_system::ca2appdata()
+   //{
 
-      return ca2roaming() / "appdata";
+   //   return ca2roaming() / "appdata";
 
-   }
+   //}
 
 
    ::file::path directory_system::public_root()
@@ -501,20 +501,20 @@ pacmedir->roaming();
 
    }
 
-   ::file::path directory_system::ca2roaming()
-   {
+   //::file::path directory_system::ca2roaming()
+   //{
 
-      return roaming() / "ca2";
+   //   return roaming() / "ca2";
 
-   }
+   //}
 
 
-   ::file::path directory_system::localconfig()
-   {
+   //::file::path directory_system::localconfig()
+   //{
 
-      return ca2roaming() / "localconfig";
+   //   return local() / "user";
 
-   }
+   //}
 
 
    //

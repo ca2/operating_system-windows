@@ -1065,7 +1065,7 @@ namespace windowing_win32
 
             string strIcon;
 
-            strIcon = directory_system()->config() / "shell/app_theme" / getfileimage.m_imagekey.m_strShellThemePrefix + strExtension + ".ico";
+            strIcon = directory_system()->roaming() / "shell/app_theme" / getfileimage.m_imagekey.m_strShellThemePrefix + strExtension + ".ico";
 
             if (m_papplication->file()->exists(strIcon))
             {
