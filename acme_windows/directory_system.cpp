@@ -108,12 +108,12 @@ namespace acme_windows
    }
 
 
-   ::file::path directory_system::application_data_base()
-   {
+   //::file::path directory_system::application_data_base()
+   //{
 
-      return roaming();
+   //   return roaming();
 
-   }
+   //}
 
 
    ::file::path directory_system::roaming()
@@ -124,12 +124,12 @@ namespace acme_windows
    }
 
 
-   ::file::path directory_system::appdata()
-   {
+   //::file::path directory_system::appdata()
+   //{
 
-      return roaming() / appid();
+   //   return roaming() / appid();
 
-   }
+   //}
 
 
    // ::file::path directory_system::public_system()
@@ -149,18 +149,18 @@ namespace acme_windows
    }
 
 
-   ::file::path directory_system::config()
-   {
+   //::file::path directory_system::config()
+   //{
 
-      return ca2roaming() / "config";
+   //   return ca2roaming() / "config";
 
-   }
+   //}
 
 
    ::file::path directory_system::local()
    {
 
-      return ca2roaming() / "local";
+      return _get_known_folder(FOLDERID_LocalAppData);
 
    }
 
@@ -196,16 +196,16 @@ namespace acme_windows
    }
 
 
-   ::file::path directory_system::relative(::file::path path)
-   {
+   //::file::path directory_system::relative(::file::path path)
+   //{
 
-      path.replace_with("", ":");
+   //   path.replace_with("", ":");
 
-      path.case_insensitive_ends_eat(".exe");
+   //   path.case_insensitive_ends_eat(".exe");
 
-      return path;
+   //   return path;
 
-   }
+   //}
 
    #ifdef UNIVERSAL_WINDOWS
 
@@ -221,12 +221,12 @@ namespace acme_windows
    #else
 
 
-   ::string directory_system::appid()
-   {
+   //::string directory_system::appid()
+   //{
 
-      return ::acme_windows_common::directory_system::appid();
+   //   return ::acme_windows_common::directory_system::appid();
 
-   }
+   //}
 
 
    #endif
@@ -310,7 +310,7 @@ pacmedir->roaming();
 
       character_count iFind = scopedstrAppId.find_index('/');
 
-      path = ca2roaming();
+      path = local();
 
       path /= "_matter";
 
@@ -383,12 +383,12 @@ pacmedir->roaming();
    }
 
 
-   ::file::path directory_system::beforeca2()
-   {
+   //::file::path directory_system::beforeca2()
+   //{
 
-      return ::file_path_folder(install());
+   //   return ::file_path_folder(install());
 
-   }
+   //}
 
 
 
@@ -478,20 +478,20 @@ pacmedir->roaming();
    }
 
 
-   ::file::path directory_system::sys_temp()
-   {
+   //::file::path directory_system::sys_temp()
+   //{
 
-      return appdata() / "time";
+   //   return appdata() / "time";
 
-   }
+   //}
 
 
-   ::file::path directory_system::ca2appdata()
-   {
+   //::file::path directory_system::ca2appdata()
+   //{
 
-      return ca2roaming() / "appdata";
+   //   return ca2roaming() / "appdata";
 
-   }
+   //}
 
 
    ::file::path directory_system::public_root()
@@ -501,20 +501,20 @@ pacmedir->roaming();
 
    }
 
-   ::file::path directory_system::ca2roaming()
-   {
+   //::file::path directory_system::ca2roaming()
+   //{
 
-      return roaming() / "ca2";
+   //   return roaming() / "ca2";
 
-   }
+   //}
 
 
-   ::file::path directory_system::localconfig()
-   {
+   //::file::path directory_system::localconfig()
+   //{
 
-      return ca2roaming() / "localconfig";
+   //   return ca2roaming() / "localconfig";
 
-   }
+   //}
 
 
    //
@@ -557,12 +557,12 @@ pacmedir->roaming();
    //}
 
 
-   ::file::path directory_system::user_appdata_local()
-   {
+   //::file::path directory_system::user_appdata_local()
+   //{
 
-      return _shell_get_special_folder_path(CSIDL_LOCAL_APPDATA);
+   //   return _shell_get_special_folder_path(CSIDL_LOCAL_APPDATA);
 
-   }
+   //}
 
 
    bool directory_system::_shell_get_special_folder_path(HWND hwnd, ::file::path& str, ::i32 csidl, bool fCreate)
@@ -1326,7 +1326,7 @@ bool windows_file_find_is_dots(const WIN32_FIND_DATAW & data)
          if (!is(listing.m_pathFinal))
          {
 
-            listing.m_pathFinal = m_papplication->defer_process_path(listing.m_pathFinal);
+            listing.m_pathFinal = m_pcontext->defer_process_path(listing.m_pathFinal);
 
             if (!is(listing.m_pathFinal))
             {
@@ -2136,7 +2136,7 @@ bool windows_file_find_is_dots(const WIN32_FIND_DATAW & data)
    void directory_system::change_current(const ::file::path & pathParam)
    {
 
-      auto path = m_papplication->defer_process_path(pathParam);
+      auto path = m_pcontext->defer_process_path(pathParam);
 
       auto windowspath = path.windows_path();
 
@@ -2157,7 +2157,7 @@ bool windows_file_find_is_dots(const WIN32_FIND_DATAW & data)
    void directory_system::change_current_compatibility(const ::file::path& pathParam)
    {
 
-      auto path = m_papplication->defer_process_path(pathParam);
+      auto path = m_pcontext->defer_process_path(pathParam);
 
       auto windowspath = path.windows_path();
 
@@ -2228,7 +2228,7 @@ bool windows_file_find_is_dots(const WIN32_FIND_DATAW & data)
    //}
 
 
-   ::file::path directory_system::temp()
+   ::file::path directory_system::time()
    {
 
       ::string strPath;
@@ -2333,19 +2333,19 @@ bool windows_file_find_is_dots(const WIN32_FIND_DATAW & data)
    }
 
 
-   ::file::path directory_system::time_folder()
-   {
+   //::file::path directory_system::time_folder()
+   //{
 
-      if (m_strTimeFolder.is_empty())
-      {
+   //   if (m_strTimeFolder.is_empty())
+   //   {
 
-         m_strTimeFolder = appdata() / "time";
+   //      m_strTimeFolder = application()->appdata() / "time";
 
-      }
+   //   }
 
-      return m_strTimeFolder;
+   //   return m_strTimeFolder;
 
-   }
+   //}
 
 
    ::file::path directory_system::net_seed_folder()
@@ -2363,20 +2363,20 @@ bool windows_file_find_is_dots(const WIN32_FIND_DATAW & data)
    }
 
 
-   ::file::path directory_system::common_app_data()
-   {
+   //::file::path directory_system::common_app_data()
+   //{
 
-      if (m_strCommonAppData.is_empty())
-      {
+   //   if (m_strCommonAppData.is_empty())
+   //   {
 
-         m_pplatformdir->_shell_get_special_folder_path(nullptr, m_strCommonAppData, CSIDL_COMMON_APPDATA, false);
-         m_strCommonAppData /= "ca2";
+   //      m_pplatformdir->_shell_get_special_folder_path(nullptr, m_strCommonAppData, CSIDL_COMMON_APPDATA, false);
+   //      m_strCommonAppData /= "ca2";
 
-      }
+   //   }
 
-      return m_strCommonAppData;
+   //   return m_strCommonAppData;
 
-   }
+   //}
 
 
    ::file::path directory_system::user_app_data()
@@ -2431,10 +2431,10 @@ bool windows_file_find_is_dots(const WIN32_FIND_DATAW & data)
 
       ::directory_system::init_system();
 
-      auto pathTimeFolder = time_folder();
-      auto pdirectory = system()->directory_system();
-      pdirectory->create(pathTimeFolder);
-      pdirectory->create(pathTimeFolder / "time");
+      //auto pathTimeFolder = time_folder();
+      //auto pdirectory = system()->directory_system();
+      //pdirectory->create(pathTimeFolder);
+      //pdirectory->create(pathTimeFolder / "time");
 
       //if (!estatus)
       //{

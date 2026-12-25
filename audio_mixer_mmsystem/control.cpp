@@ -254,13 +254,13 @@ namespace audio_mixer_mmsystem
       if (m_pmixersource == m_pmixersource->get_destination())
       {
 
-         text = m_papplication->__text("mix::mute_all");
+         text = m_pcontext->__text("mix::mute_all");
 
       }
       else
       {
 
-         text = m_papplication->__text("mix::mute");
+         text = m_pcontext->__text("mix::mute");
 
       }
 

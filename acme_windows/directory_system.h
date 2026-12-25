@@ -24,12 +24,6 @@ namespace acme_windows
       ::file::path            m_strPrograms;
       ::file::path            m_strCommonPrograms;
 
-      ::file::path time_folder();
-      ::file::path net_seed_folder();
-      ::file::path common_app_data();
-      ::file::path user_app_data();
-      ::file::path user_programs();
-      ::file::path common_programs();
 
       directory_system();
       ~directory_system() override;
@@ -39,26 +33,34 @@ namespace acme_windows
 
       virtual void init_system() override;
 
+      //::file::path time_folder();
+      ::file::path net_seed_folder();
+      //::file::path common_app_data();
+      ::file::path user_app_data();
+      ::file::path user_programs();
+      ::file::path common_programs();
+
+
       ::file::path install() override;
       ::file::path default_install() override;
-      ::file::path beforeca2() override;
+      //::file::path beforeca2() override;
       ::file::path module() override;
-      ::file::path relative(::file::path path) override;
-      ::string appid() override;
-      ::file::path appdata() override; // appdata
+      //::file::path relative(::file::path path) override;
+      //::string appid() override;
+      //::file::path appdata() override; // appdata
       ::file::path archive() override;
       ::file::path tool() override;
       //::file::path public_system() override;
       ::file::path userconfig() override;
-      ::file::path config() override;
+      //::file::path config() override;
       ::file::path local() override;
       ::file::path sensitive() override;
-      ::file::path localconfig() override; // #vcs C:\\Users\\user\\AppData\\Roaming\\ca2\\localconfig
-      ::file::path ca2roaming() override; // writable root (non-bin, non-exe)
-      ::file::path ca2appdata() override; // writable root (non-bin, non-exe)
+      //::file::path localconfig() override; // #vcs C:\\Users\\user\\AppData\\Roaming\\ca2\\localconfig
+      //::file::path ca2roaming() override; // writable root (non-bin, non-exe)
+      //::file::path ca2appdata() override; // writable root (non-bin, non-exe)
       ::file::path roaming() override;
       ::file::path program_data() override;
-      ::file::path application_data_base() override;
+      //::file::path application_data_base() override;
       ::file::path public_root() override; // writable common root (non-bin, non-exe)
       ::file::path bookmark() override;
       ::file::path home() override;
@@ -67,9 +69,10 @@ namespace acme_windows
       ::file::path program_files() override;
       //::file::path program_data() override;
       ::file::path stage(const ::scoped_string & scopedstrAppId, const ::scoped_string & scopedstrPlatform, const ::scoped_string & scopedstrConfiguration) override;
-      ::file::path sys_temp() override;
+      //::file::path sys_temp() override;
       ::string dir_root() override;
-      ::file::path temp() override;
+      ::file::path time() override;
+      
       //::file::path home() override;
       //::file::path program_data() override;
       //::file::path roaming() override;
@@ -94,7 +97,7 @@ namespace acme_windows
 
       //::file::path pathfind(const ::scoped_string & scopedstrEnv, const ::scoped_string & scopedstrTopic, const ::scoped_string & scopedstrMode) override;
 
-      ::file::path user_appdata_local() override;
+      //::file::path user_appdata_local() override;
 
       // bool _is(const_char_pointer pszPath1) override;
 

@@ -273,9 +273,11 @@ namespace windowing_win32
 
          path = directory()->matter(path / scopedstrIcon);
 
-         path = application()->get_matter_cache_path(path);
+         ::file::path pathFile;
 
-         hicon = (HICON) ::LoadImageW(nullptr, wstring(path), IMAGE_ICON, cx, cy, LR_LOADFROMFILE);
+         //path = application()->get_matter_cache_path(path);
+
+         hicon = (HICON) ::LoadImageW(nullptr, wstring(pathFile), IMAGE_ICON, cx, cy, LR_LOADFROMFILE);
 
          if (hicon != nullptr)
          {

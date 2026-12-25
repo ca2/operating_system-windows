@@ -642,7 +642,7 @@ namespace windowing_win32
 
          auto pathFile = m_payload.as_file_path();
 
-         auto pathProcessed = m_papplication->defer_process_path(pathFile);
+         auto pathProcessed = m_pcontext->defer_process_path(pathFile);
 
          if (pathProcessed.has_character())
          {

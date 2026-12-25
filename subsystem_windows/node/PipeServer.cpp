@@ -206,7 +206,7 @@ namespace subsystem_windows
 
          REFDBG_SYSTEM();
 
-         ::system()->m_papplication->construct_newø(s_pdynamiclibraryKernel32);
+         ::system()->platform_application()->construct_newø(s_pdynamiclibraryKernel32);
          s_pdynamiclibraryKernel32->initialize_dynamic_library("Kernel32.dll");
          s_GetNamedPipeClientProcessId = (pGetNamedPipeClientProcessId)s_pdynamiclibraryKernel32->getProcAddress("GetNamedPipeClientProcessId");
       }
@@ -254,7 +254,7 @@ namespace subsystem_windows
       }
       CloseHandle(server);
 
-      if (m_papplication->check_pipe_node_client_executable_paths(serverName, clientName))
+      if (platform_application()->check_pipe_node_client_executable_paths(serverName, clientName))
       {
          return true;
       }

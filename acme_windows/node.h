@@ -184,8 +184,8 @@ namespace acme_windows
       ::pointer < security_attributes > get_application_exclusivity_security_attributes() override;
 
 
-      void register_spa_file_type(const ::scoped_string & scopedstrAppIdHandler) override;
-      void start_program_files_app_app_admin(const ::scoped_string & scopedstrPlatform, const ::scoped_string & scopedstrConfiguration) override;
+      //void register_spa_file_type(const ::scoped_string & scopedstrAppIdHandler) override;
+      //void start_program_files_app_app_admin(const ::scoped_string & scopedstrPlatform, const ::scoped_string & scopedstrConfiguration) override;
 
 
       void get_folder_path_from_user(::file::path & pathFolder) override;

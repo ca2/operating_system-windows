@@ -207,7 +207,7 @@ namespace windowing_win32
       auto bSynchronousLayeredPresentation =
          hwnd
          && (::GetWindowLongPtr(hwnd, GWL_EXSTYLE) & WS_EX_LAYERED)
-         && !m_papplication->use_gpu_swap_chain();
+         && !platform_application()->use_gpu_swap_chain();
 
       // A software layered-window update is the frame commit: it supplies the
       // pixels and the destination rectangle together. Keep that commit in the
@@ -879,7 +879,7 @@ namespace windowing_win32
       auto bSynchronousLayeredPresentation =
          hwnd
          && (::GetWindowLongPtr(hwnd, GWL_EXSTYLE) & WS_EX_LAYERED)
-         && !m_papplication->use_gpu_swap_chain();
+         && !platform_application()->use_gpu_swap_chain();
 
       if (bSynchronousLayeredPresentation)
       {
@@ -1308,7 +1308,7 @@ namespace windowing_win32
 
       auto sizeWindowFixed = rectangleWindowFixed.size();
 
-      if (playeredwindowbuffer && !m_papplication->use_gpu_swap_chain())
+      if (playeredwindowbuffer && !platform_application()->use_gpu_swap_chain())
       {
 
 
@@ -1441,7 +1441,7 @@ namespace windowing_win32
       ::cast < ::windowing_win32::window  > pwindow = m_pwindow;
       //if (!bLayered && !pwindow->m_hglrcProto)
 #if !defined(__REACTOS__)
-      if (!bLayered && !m_papplication->use_gpu_swap_chain())
+      if (!bLayered && !platform_application()->use_gpu_swap_chain())
       {
 
          //::cast < ::windowing_win32::window  > pwindow = m_pwindow;
@@ -1496,7 +1496,7 @@ namespace windowing_win32
 
          auto sizeBufferItemWindowFixed = sizeWindowFixed;
 
-         if (playeredwindowbuffer && !m_papplication->use_gpu_swap_chain())
+         if (playeredwindowbuffer && !platform_application()->use_gpu_swap_chain())
          {
 
 
@@ -1847,7 +1847,7 @@ namespace windowing_win32
          {
 
 
-            if (m_papplication->use_gpu_swap_chain())
+            if (platform_application()->use_gpu_swap_chain())
             {
 
                //auto pdraw2dgraphics = pbufferitem->g();
@@ -2011,7 +2011,7 @@ namespace windowing_win32
 
 #ifdef _DEBUG
 
-         if (playeredwindowbuffer && !m_papplication->use_gpu_swap_chain())
+         if (playeredwindowbuffer && !platform_application()->use_gpu_swap_chain())
          {
 
             //HBITMAP b1 = (HBITMAP)::GetCurrentObject(playeredwindowbuffer->m_hdc, OBJ_BITMAP);

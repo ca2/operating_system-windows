@@ -56,23 +56,23 @@ namespace acme_windows
       virtual ::file::path name(const ::file::path & path);
 
       virtual ::file::path time();
-      virtual ::file::path stage();
-      virtual ::file::path stageapp();
-      virtual ::file::path netseed();
+      //virtual ::file::path stage();
+      //virtual ::file::path stageapp();
+      //virtual ::file::path netseed();
       //virtual ::file::path matter();
 
       virtual ::file::path module();
       //virtual ::file::path ca2module();
       virtual ::file::path time_square(const ::scoped_string & scopedstrPrefix = nullptr, const ::scoped_string & scopedstrSuffix = nullptr);
-      virtual ::file::path time_log();
+      //virtual ::file::path time_log();
 
 
       virtual ::file::path trash_that_is_not_trash(const ::file::path & path);
 
 
 
-      virtual ::file::path appdata();
-      virtual ::file::path commonappdata_root();
+      //virtual ::file::path appdata();
+      //virtual ::file::path commonappdata_root();
 
       //virtual ::file::path usersystemappdata(const ::scoped_string & scopedstrPrefix);
 

@@ -1325,7 +1325,7 @@ pacmedir->create CreateDirectoryW last error(%d)=%s", dwError, pszError);
          if (!is(listing.m_pathFinal))
          {
 
-            listing.m_pathFinal = m_papplication->defer_process_path(listing.m_pathFinal);
+            listing.m_pathFinal = m_pcontext->defer_process_path(listing.m_pathFinal);
 
             if (!is(listing.m_pathFinal))
             {
@@ -2135,7 +2135,7 @@ pacmedir->create CreateDirectoryW last error(%d)=%s", dwError, pszError);
    void directory_system::change_current(const ::file::path & pathParam)
    {
 
-      auto path = m_papplication->defer_process_path(pathParam);
+      auto path = m_pcontext->defer_process_path(pathParam);
 
       auto windowspath = path.windows_path();
 

@@ -662,7 +662,7 @@ namespace windowing_win32
 
       comptr< IShellItemImageFactory> pfactory;
 
-      auto strPath = m_papplication->defer_process_path(getfileimage.m_imagekey.m_strPath);
+      auto strPath = m_pcontext->defer_process_path(getfileimage.m_imagekey.m_strPath);
 
       wstring wstrPath(strPath);
 
@@ -956,7 +956,7 @@ namespace windowing_win32
 
       if (((FAILED(hrIconLocation) && FAILED(hrGetLocation))
          || getfileimage.m_imagekey.m_iIcon == I32_MINIMUM
-         || !m_papplication->file()->exists(strIconLocation))
+         || !m_pcontext->file()->exists(strIconLocation))
          && strFileParam.case_insensitive_ends(".lnk"))
       {
 
@@ -967,8 +967,8 @@ namespace windowing_win32
 
             auto pathTarget = plink->m_pathTarget;
 
-            if (!m_papplication->file()->exists(pathTarget)
-            && !m_papplication->directory()->is(pathTarget))
+            if (!m_pcontext->file()->exists(pathTarget)
+            && !m_pcontext->directory()->is(pathTarget))
             {
 
                if (pathTarget.case_insensitive_ends(".exe"))
@@ -1065,9 +1065,9 @@ namespace windowing_win32
 
             string strIcon;
 
-            strIcon = directory_system()->config() / "shell/app_theme" / getfileimage.m_imagekey.m_strShellThemePrefix + strExtension + ".ico";
+            strIcon = directory_system()->roaming() / "shell/app_theme" / getfileimage.m_imagekey.m_strShellThemePrefix + strExtension + ".ico";
 
-            if (m_papplication->file()->exists(strIcon))
+            if (m_pcontext->file()->exists(strIcon))
             {
 
                if (reserve_image(getfileimage))
@@ -1438,7 +1438,7 @@ namespace windowing_win32
          if (reserve_image(getfileimage))
          {
 
-            ::file::path path = m_papplication->directory()->matter("cloud.ico");
+            ::file::path path = m_pcontext->directory()->matter("cloud.ico");
 
             set_icon(path, getfileimage);
 
@@ -1454,7 +1454,7 @@ namespace windowing_win32
          if (reserve_image(getfileimage))
          {
 
-            ::file::path path = m_papplication->directory()->matter("remote.ico");
+            ::file::path path = m_pcontext->directory()->matter("remote.ico");
 
             set_icon(path, getfileimage);
 
@@ -1471,7 +1471,7 @@ namespace windowing_win32
          if (reserve_image(getfileimage))
          {
 
-            ::file::path path = m_papplication->directory()->matter("ftp.ico");
+            ::file::path path = m_pcontext->directory()->matter("ftp.ico");
 
             set_icon(path, getfileimage);
 
@@ -1486,7 +1486,7 @@ namespace windowing_win32
       if (getfileimage.m_imagekey.m_strPath.case_insensitive_ends(".aura"))
       {
 
-         string str = m_papplication->file()->as_string(getfileimage.m_imagekey.m_strPath);
+         string str = m_pcontext->file()->as_string(getfileimage.m_imagekey.m_strPath);
 
          if (str.case_insensitive_begins_eat("ca2prompt\r\n"))
          {
@@ -1898,7 +1898,7 @@ namespace windowing_win32
 
          synchronouslock.unlock();
 
-         ::file::path path = m_papplication->defer_process_matter_path(pathIconParam);
+         ::file::path path = m_pcontext->defer_process_matter_path(pathIconParam);
 
          for (auto iSize : m_iaSize)
          {

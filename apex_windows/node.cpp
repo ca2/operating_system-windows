@@ -920,7 +920,7 @@ namespace apex_windows
 
          ::file::path strPath;
 
-         strPath = directory_system()->appdata() / "audio.txt";
+         strPath = application()->appdata() / "audio.txt";
 
          str = file_system()->as_string(strPath);
 
@@ -1909,39 +1909,39 @@ namespace apex_windows
    }
 
 
-   void node::defer_register_ca2_plugin_for_mozilla()
-   {
+   //void node::defer_register_ca2_plugin_for_mozilla()
+   //{
 
-      //try
-      //{
+   //   //try
+   //   //{
 
-      ::acme_windows::registry::key key;
+   //   ::acme_windows::registry::key key;
 
-      key.open(HKEY_LOCAL_MACHINE, "SOFTWARE\\MozillaPlugins", true);
+   //   key.open(HKEY_LOCAL_MACHINE, "SOFTWARE\\MozillaPlugins", true);
 
-      key.open(key, "@ca2.cc/npca2", true);
+   //   key.open(key, "@ca2.cc/npca2", true);
 
-      key.set("Description", "ca2 plugin for NPAPI");
-      key.set("Path", directory()->module() / "npca2.dll");
-      key.set("ProductName", "ca2 plugin for NPAPI");
-      key.set("Vendor", "ca2 Desenvolvimento de Software Ltda.");
-      key.set("Version", file()->as_string(directory()->install() / "appdata/x86/ca2_build.txt"));
+   //   key.set("Description", "ca2 plugin for NPAPI");
+   //   key.set("Path", directory()->module() / "npca2.dll");
+   //   key.set("ProductName", "ca2 plugin for NPAPI");
+   //   key.set("Vendor", "ca2 Desenvolvimento de Software Ltda.");
+   //   key.set("Version", file()->as_string(directory()->install() / "appdata/x86/ca2_build.txt"));
 
-      key.open(key, "application/apex", true);
+   //   key.open(key, "application/apex", true);
 
-      key.set("Description", "apex Document");
+   //   key.set("Description", "apex Document");
 
-      //}
-      //catch (...)
-      //{
+   //   //}
+   //   //catch (...)
+   //   //{
 
-      //   return false;
+   //   //   return false;
 
-      //}
+   //   //}
 
-      //return true;
+   //   //return true;
 
-   }
+   //}
 
 
    void node::file_extension_get_open_with_list_keys(string_array_base& straKey, const ::scoped_string & scopedstrExtension)
@@ -2868,7 +2868,7 @@ namespace apex_windows
 
       strExe += ".exe";
 
-      string strCalling = m_papplication->directory()->module() / strExe + " : service";
+      string strCalling = m_pcontext->directory()->module() / strExe + " : service";
 
       if (is_true("no_remote_simpledb"))
       {
@@ -3565,7 +3565,7 @@ namespace apex_windows
    void node::file_open(const ::file::path& pathParam, const ::scoped_string & scopedstrParams, const ::file::path& pathFolder)
    {
 
-      auto path = m_papplication->defer_process_matter_path(pathParam);
+      auto path = m_pcontext->defer_process_matter_path(pathParam);
 
       manual_reset_happening manualresetevent;
 
@@ -3784,7 +3784,7 @@ namespace apex_windows
    void node::hidden_start(const ::file::path& pathParam, const ::scoped_string & scopedstrParams, const ::file::path& pathFolder)
    {
 
-      auto path = m_papplication->defer_process_matter_path(pathParam);
+      auto path = m_pcontext->defer_process_matter_path(pathParam);
 
       fork([=]()
          {
@@ -3858,7 +3858,7 @@ namespace apex_windows
 
       auto phappening = allocateø manual_reset_happening();
 
-      auto path = m_papplication->defer_process_matter_path(pathParam);
+      auto path = m_pcontext->defer_process_matter_path(pathParam);
 
       class ::time timeStart;
 

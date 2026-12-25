@@ -739,10 +739,10 @@ namespace windowing_win32
       if (puserinteraction && puserinteraction->is_graphical())
       {
 
-         if (m_papplication->is_using_gpu())
+         if (platform_application()->is_using_gpu())
          {
 
-            auto pgpuapproach = m_papplication->get_gpu_approach();
+            auto pgpuapproach = platform_application()->get_gpu_approach();
 
             pgpuapproach->gpu_on_before_create_window(this);
 
@@ -843,10 +843,10 @@ namespace windowing_win32
       if (puserinteraction && puserinteraction->is_graphical())
       {
 
-         if (m_papplication->is_using_gpu())
+         if (platform_application()->is_using_gpu())
          {
 
-            auto pgpuapproach = m_papplication->m_pgpuapproach;
+            auto pgpuapproach = platform_application()->m_pgpuapproach;
 
             m_papexgpuwindowattachment = pgpuapproach->allocate_gpu_window_attachment(this);
 
@@ -2534,7 +2534,7 @@ namespace windowing_win32
       // HWND has the new left-resize rectangle but still contains the old frame.
       // Keep this path for visibility, activation and z-order only.
       if ((_get_ex_style() & WS_EX_LAYERED)
-         && !m_papplication->use_gpu_swap_chain())
+         && !platform_application()->use_gpu_swap_chain())
       {
 
          bNoMove = true;
@@ -5834,7 +5834,7 @@ namespace windowing_win32
       if (!puserinteraction
          || !puserinteraction->is_window_resizing()
          || !(_get_ex_style() & WS_EX_LAYERED)
-         || m_papplication->use_gpu_swap_chain())
+         || platform_application()->use_gpu_swap_chain())
       {
 
          return;
@@ -7963,7 +7963,7 @@ namespace windowing_win32
    void window::on_message_paint(::message::message *pmessage)
    {
 #if defined(__REACTOS__)
-      if (!is_composite() && !m_papplication->use_gpu_swap_chain())
+      if (!is_composite() && !platform_application()->use_gpu_swap_chain())
       {
          PAINTSTRUCT paint{};
          ::BeginPaint(::as_HWND(operating_system_window()), &paint);
@@ -8285,7 +8285,7 @@ namespace windowing_win32
       if (message == WM_PAINT)
       {
 
-         if (m_papplication->use_gpu_swap_chain())
+         if (platform_application()->use_gpu_swap_chain())
          {
 
             auto hwnd = ::as_HWND(this->operating_system_window());

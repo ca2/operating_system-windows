@@ -268,7 +268,7 @@ namespace innate_subsystem_windows
    void Menu::trackPopupMenuOnCursorPosition(::innate_subsystem::WindowInterface * pwindowNotify, const function<void(::i32)> &onCommand)
    {
 
-      m_papplication->fork([this, onCommand, pwindowNotify]()
+      platform_application()->fork([this, onCommand, pwindowNotify]()
          {
 
       POINT pos;

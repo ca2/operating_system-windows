@@ -390,7 +390,9 @@ namespace windowing_win32
 
       string strPath = directory()->matter(pathIcon);
 
-      HICON hIcon = (HICON) ::LoadImageW(nullptr, wstring(papplication->get_matter_path(strPath)), IMAGE_ICON, 256, 256, LR_LOADFROMFILE);
+      ::file::path pathFile; //papplication->get_matter_path(strPath);
+
+      HICON hIcon = (HICON) ::LoadImageW(nullptr, wstring(pathFile), IMAGE_ICON, 256, 256, LR_LOADFROMFILE);
 
       wstring strClass = _windows_get_user_interaction_window_class(puserinteraction);
 
@@ -468,7 +470,7 @@ namespace windowing_win32
 
       HBRUSH hbrushBackground = nullptr;
 
-      if (m_papplication->use_gpu_swap_chain())
+      if (platform_application()->use_gpu_swap_chain())
       {
 
          hbrushBackground = (HBRUSH)CreateSolidBrush(0x00000000);

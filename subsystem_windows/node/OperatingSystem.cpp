@@ -203,7 +203,7 @@ namespace subsystem_windows
    {
 
       ::string out;
-      out = WindowsSubsystem().WTS().getCurrentUserName(system()->m_papplication);
+      out = WindowsSubsystem().WTS().getCurrentUserName(system()->platform_application());
       //return !out->is_empty();
       return out;
    }

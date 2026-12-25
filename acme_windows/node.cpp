@@ -2511,125 +2511,125 @@ namespace acme_windows
    }
 
 
-   void node::register_spa_file_type(const ::scoped_string & scopedstrAppIdHandler)
-   {
+//   void node::register_spa_file_type(const ::scoped_string & scopedstrAppIdHandler)
+//   {
+//
+//#ifdef WINDOWS_DESKTOP
+//
+//      HKEY hkey;
+//
+//      wstring extension = L".spa";                     // file extension
+//      wstring desc = L"spafile";          // file type description
+//      wstring content_type = L"application/x-spa";
+//
+//      wstring app(directory_system()->stage(scopedstrAppIdHandler, process_platform_name(), process_configuration_name()));
+//
+//      wstring icon(app);
+//
+//      app = L"\"" + app + L"\"" + L" \"%1\"";
+//      icon = L"\"" + icon + L"\",107";
+//
+//      wstring action = L"Open";
+//
+//      wstring sub = L"\\shell\\";
+//
+//      wstring path = L"spafile\\shell\\open\\command";
+//
+//
+//      // 1: Create subkey for extension -> HKEY_CLASSES_ROOT\.002
+//      if (RegCreateKeyExW(HKEY_CLASSES_ROOT, extension.c_str(), 0, 0, 0, KEY_ALL_ACCESS, 0, &hkey, 0) != ERROR_SUCCESS)
+//      {
+//         output_debug_string("Could not create or open a registrty key\n");
+//         throw ::exception(error_resource);
+//      }
+//      RegSetValueExW(hkey, L"", 0, REG_SZ, (::u8*)desc.c_str(), ::u32(desc.length() * sizeof(wchar_t))); // default vlaue is description of file extension
+//      RegSetValueExW(hkey, L"ContentType", 0, REG_SZ, (::u8*)content_type.c_str(), ::u32(content_type.length() * sizeof(wchar_t))); // default vlaue is description of file extension
+//      RegCloseKey(hkey);
+//
+//
+//
+//      // 2: Create Subkeys for action ( "Open with my program" )
+//      // HKEY_CLASSES_ROOT\.002\Shell\\open with my program\\command
+//      if (RegCreateKeyExW(HKEY_CLASSES_ROOT, path.c_str(), 0, 0, 0, KEY_ALL_ACCESS, 0, &hkey, 0) != ERROR_SUCCESS)
+//      {
+//         output_debug_string("Could not create or open a registrty key\n");
+//         throw ::exception(error_resource);
+//      }
+//      RegSetValueExW(hkey, L"", 0, REG_SZ, (::u8*)app.c_str(), ::u32(app.length() * sizeof(wchar_t)));
+//      RegCloseKey(hkey);
+//
+//
+//      path = L"spafile\\DefaultIcon";
+//
+//      if (RegCreateKeyExW(HKEY_CLASSES_ROOT, path.c_str(), 0, 0, 0, KEY_ALL_ACCESS, 0, &hkey, 0) != ERROR_SUCCESS)
+//      {
+//         output_debug_string("Could not create or open a registrty key\n");
+//         throw ::exception(error_resource);
+//      }
+//      RegSetValueExW(hkey, L"", 0, REG_SZ, (::u8*)icon.c_str(), ::u32(icon.length() * sizeof(wchar_t)));
+//      RegCloseKey(hkey);
+//
+//      ::file::path pathFile(directory_system()->stage(scopedstrAppIdHandler, process_platform_name(), process_configuration_name()) / "spa_register.txt");
+//
+//      ::i32 iRetry = 9;
+//
+//      while (!file_system()->exists(pathFile) && iRetry > 0)
+//      {
+//
+//         directory_system()->create(pathFile.folder());
+//
+//         file_system()->put_contents(pathFile, "");
+//
+//         iRetry--;
+//
+//         sleep(100_ms);
+//
+//      }
+//
+//#endif
+//
+//      //return true;
+//
+//   }
 
-#ifdef WINDOWS_DESKTOP
 
-      HKEY hkey;
-
-      wstring extension = L".spa";                     // file extension
-      wstring desc = L"spafile";          // file type description
-      wstring content_type = L"application/x-spa";
-
-      wstring app(directory_system()->stage(scopedstrAppIdHandler, process_platform_name(), process_configuration_name()));
-
-      wstring icon(app);
-
-      app = L"\"" + app + L"\"" + L" \"%1\"";
-      icon = L"\"" + icon + L"\",107";
-
-      wstring action = L"Open";
-
-      wstring sub = L"\\shell\\";
-
-      wstring path = L"spafile\\shell\\open\\command";
-
-
-      // 1: Create subkey for extension -> HKEY_CLASSES_ROOT\.002
-      if (RegCreateKeyExW(HKEY_CLASSES_ROOT, extension.c_str(), 0, 0, 0, KEY_ALL_ACCESS, 0, &hkey, 0) != ERROR_SUCCESS)
-      {
-         output_debug_string("Could not create or open a registrty key\n");
-         throw ::exception(error_resource);
-      }
-      RegSetValueExW(hkey, L"", 0, REG_SZ, (::u8*)desc.c_str(), ::u32(desc.length() * sizeof(wchar_t))); // default vlaue is description of file extension
-      RegSetValueExW(hkey, L"ContentType", 0, REG_SZ, (::u8*)content_type.c_str(), ::u32(content_type.length() * sizeof(wchar_t))); // default vlaue is description of file extension
-      RegCloseKey(hkey);
-
-
-
-      // 2: Create Subkeys for action ( "Open with my program" )
-      // HKEY_CLASSES_ROOT\.002\Shell\\open with my program\\command
-      if (RegCreateKeyExW(HKEY_CLASSES_ROOT, path.c_str(), 0, 0, 0, KEY_ALL_ACCESS, 0, &hkey, 0) != ERROR_SUCCESS)
-      {
-         output_debug_string("Could not create or open a registrty key\n");
-         throw ::exception(error_resource);
-      }
-      RegSetValueExW(hkey, L"", 0, REG_SZ, (::u8*)app.c_str(), ::u32(app.length() * sizeof(wchar_t)));
-      RegCloseKey(hkey);
-
-
-      path = L"spafile\\DefaultIcon";
-
-      if (RegCreateKeyExW(HKEY_CLASSES_ROOT, path.c_str(), 0, 0, 0, KEY_ALL_ACCESS, 0, &hkey, 0) != ERROR_SUCCESS)
-      {
-         output_debug_string("Could not create or open a registrty key\n");
-         throw ::exception(error_resource);
-      }
-      RegSetValueExW(hkey, L"", 0, REG_SZ, (::u8*)icon.c_str(), ::u32(icon.length() * sizeof(wchar_t)));
-      RegCloseKey(hkey);
-
-      ::file::path pathFile(directory_system()->stage(scopedstrAppIdHandler, process_platform_name(), process_configuration_name()) / "spa_register.txt");
-
-      ::i32 iRetry = 9;
-
-      while (!file_system()->exists(pathFile) && iRetry > 0)
-      {
-
-         directory_system()->create(pathFile.folder());
-
-         file_system()->put_contents(pathFile, "");
-
-         iRetry--;
-
-         sleep(100_ms);
-
-      }
-
-#endif
-
-      //return true;
-
-   }
-
-
-   void node::start_program_files_app_app_admin(const ::scoped_string & scopedstrPlatform, const ::scoped_string & scopedstrConfiguration)
-   {
-
-#ifdef WINDOWS_DESKTOP
-
-      SHELLEXECUTEINFOW sei = {};
-
-      string str = directory_system()->app_app_admin(scopedstrPlatform, scopedstrConfiguration);
-
-      if (!file_system()->exists(str))
-      {
-
-         throw ::exception(error_failed);
-
-      }
-
-      throw ::exception(error_failed);
-
-      //::install::admin_mutex mutexStartup(this, "-startup");
-
-      //wstring wstr(str);
-
-      //sei.cbSize = sizeof(SHELLEXECUTEINFOW);
-      //sei.fMask = SEE_MASK_NOASYNC | SEE_MASK_NOCLOSEPROCESS;
-      //sei.lpVerb = L"RunAs";
-
-      //sei.lpFile = wstr.c_str();
-
-      //::ShellExecuteExW(&sei);
-
-      //DWORD dwGetLastError = GetLastError();
-
-#endif
-
-      //return ::success;
-
-   }
+//   void node::start_program_files_app_app_admin(const ::scoped_string & scopedstrPlatform, const ::scoped_string & scopedstrConfiguration)
+//   {
+//
+//#ifdef WINDOWS_DESKTOP
+//
+//      SHELLEXECUTEINFOW sei = {};
+//
+//      string str = directory_system()->app_app_admin(scopedstrPlatform, scopedstrConfiguration);
+//
+//      if (!file_system()->exists(str))
+//      {
+//
+//         throw ::exception(error_failed);
+//
+//      }
+//
+//      throw ::exception(error_failed);
+//
+//      //::install::admin_mutex mutexStartup(this, "-startup");
+//
+//      //wstring wstr(str);
+//
+//      //sei.cbSize = sizeof(SHELLEXECUTEINFOW);
+//      //sei.fMask = SEE_MASK_NOASYNC | SEE_MASK_NOCLOSEPROCESS;
+//      //sei.lpVerb = L"RunAs";
+//
+//      //sei.lpFile = wstr.c_str();
+//
+//      //::ShellExecuteExW(&sei);
+//
+//      //DWORD dwGetLastError = GetLastError();
+//
+//#endif
+//
+//      //return ::success;
+//
+//   }
 
 
    void node::get_folder_path_from_user(::file::path& pathFolder)
@@ -2755,7 +2755,7 @@ namespace acme_windows
    void node::delete_file(const ::file::path& pathParam)
    {
 
-      auto path = m_papplication->defer_process_path(pathParam);
+      auto path = m_pcontext->defer_process_path(pathParam);
 
       ::delete_file(path);
 
@@ -2892,7 +2892,7 @@ namespace acme_windows
 
       on_start_system();
 
-      auto prequest = psystem->m_papplication->get_command_line_request();
+      auto prequest = psystem->platform_application()->get_command_line_request();
 
       psystem->post_request(prequest);
 

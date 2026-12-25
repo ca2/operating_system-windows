@@ -2623,7 +2623,7 @@ namespace acme_windows
    void node::delete_file(const ::file::path& pathParam)
    {
 
-      auto path = m_papplication->defer_process_path(pathParam);
+      auto path = m_pcontext->defer_process_path(pathParam);
 
       ::delete_file(path);
 

@@ -894,28 +894,28 @@ namespace acme_windows
    }
 
 
-   ::file::path directory_context::stage()
-   {
-   
-      return install() / "stage";
+   //::file::path directory_context::stage()
+   //{
+   //
+   //   return install() / "stage";
 
-   }
+   //}
 
-   
-   ::file::path directory_context::stageapp()
-   {
+   //
+   //::file::path directory_context::stageapp()
+   //{
 
-      return install() / "basis";
+   //   return install() / "basis";
 
-   }
+   //}
 
-   
-   ::file::path directory_context::netseed()
-   {
+   //
+   //::file::path directory_context::netseed()
+   //{
 
-      return m_pdirectorysystem->m_strNetSeedFolder;
+   //   return m_pdirectorysystem->m_strNetSeedFolder;
 
-   }
+   //}
 
 
    ::file::path directory_context::module()
@@ -952,12 +952,12 @@ namespace acme_windows
    }
 
 
-   ::file::path directory_context::time_log()
-   {
+   //::file::path directory_context::time_log()
+   //{
 
-      return appdata() / "log";
+   //   return appdata() / "log";
 
-   }
+   //}
 
 
    //void directory_context::create(const ::file::path & path)
@@ -1233,20 +1233,20 @@ namespace acme_windows
       return "";
    }
 
-   ::file::path directory_context::appdata()
-   {
+   //::file::path directory_context::appdata()
+   //{
 
-      return ::directory_context::appdata();
+   //   return ::directory_context::appdata();
 
-   }
+   //}
 
 
-   ::file::path directory_context::commonappdata_root()
-   {
+   //::file::path directory_context::commonappdata_root()
+   //{
 
-      return m_pdirectorysystem->m_strCommonAppData;
+   //   return m_pdirectorysystem->m_strCommonAppData;
 
-   }
+   //}
 
 
    ::file::path directory_context::userquicklaunch()
