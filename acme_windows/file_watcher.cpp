@@ -39,28 +39,19 @@ namespace acme_windows
    file_watch::~file_watch()
    {
 
-      m_bRefresh = false;
-
       m_bStop = true;
-
-      CancelIo(m_hDirectory);
-
-      file_watch_step();
-
-      if (!HasOverlappedIoCompleted(&m_overlapped))
+      if (m_bReadPending)
       {
-
-         SleepEx(5, true);
-
+         // Cancellation is asynchronous. Keep the buffer and event alive until
+         // the kernel retires the read, even if completion won the race.
+         ::CancelIoEx(m_hDirectory, &m_overlapped);
+         DWORD bytes = 0;
+         ::GetOverlappedResult(m_hDirectory, &m_overlapped, &bytes, TRUE);
       }
 
-      if (m_overlapped.hEvent != INVALID_HANDLE_VALUE)
+      if (m_overlapped.hEvent)
       {
-
-         CloseHandle(m_overlapped.hEvent);
-
-         m_overlapped.hEvent = INVALID_HANDLE_VALUE;
-
+         ::CloseHandle(m_overlapped.hEvent);
       }
 
       if (m_hDirectory != INVALID_HANDLE_VALUE)
@@ -78,7 +69,7 @@ namespace acme_windows
    bool file_watch::open(const ::file::path & pathFolder, bool bRecursive)
    {
 
-      if (!watch::open(pathFolder, bRecursive))
+      if (m_hDirectory != INVALID_HANDLE_VALUE || !watch::open(pathFolder, bRecursive))
       {
 
          return false;
@@ -86,14 +77,6 @@ namespace acme_windows
       }
 
       wstring wstrFolder(pathFolder);
-
-      memset(&m_overlapped, 0, sizeof(m_overlapped));
-
-      m_bRefresh = true;
-
-      m_overlapped.hEvent = INVALID_HANDLE_VALUE;
-
-      m_hDirectory = INVALID_HANDLE_VALUE;
 
       m_hDirectory = CreateFileW(wstrFolder, FILE_LIST_DIRECTORY,
                                  FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
@@ -134,7 +117,10 @@ namespace acme_windows
 
       m_overlapped.hEvent = CreateEvent(nullptr, true, false, nullptr);
 
-      m_overlapped.Pointer = this;
+      if (!m_overlapped.hEvent)
+      {
+         return false;
+      }
 
       m_dwNotify = FILE_NOTIFY_CHANGE_CREATION
                    | FILE_NOTIFY_CHANGE_SIZE
@@ -145,107 +131,101 @@ namespace acme_windows
 
       m_bStop = false;
 
-      m_bRefresh = true;
-
       return true;
 
    }
 
 
-   void CALLBACK file_watch::callback(DWORD dwErrorCode, DWORD dwNumberOfBytesTransfered,LPOVERLAPPED pOverlapped)
+   void file_watch::dispatch_changes(DWORD bytesTransferred)
    {
-
-      //TCHAR szFile[MAX_PATH];
-
-      PFILE_NOTIFY_INFORMATION pNotify;
-
-      file_watch * pwatch = (file_watch*)pOverlapped->Pointer;
-
-
-      size_t offset = 0;
-
-      if (dwNumberOfBytesTransfered == 0)
+      DWORD offset = 0;
+      while (offset < bytesTransferred)
       {
+         auto pNotify = reinterpret_cast<const FILE_NOTIFY_INFORMATION *>(&m_buffer[offset]);
 
-         return;
+         wstring wstrFile(pNotify->FileName, pNotify->FileNameLength / sizeof(WCHAR));
 
-      }
+         string strFile = wstrFile;
 
-      if(dwErrorCode == ERROR_SUCCESS)
-      {
+         ULONG ulAction = pNotify->Action;
 
-         do
+         ::file::action action;
+
+         action.m_pfilewatch = this;
+
+         //action.m_pfilewatch = this->m_pfilewatch;
+
+         action.m_pathFolder = this->m_pathFolder;
+
+         action.m_pathFile = strFile;
+
+         ::file::enum_action eaction = ::file::e_action_none;
+
+         switch (ulAction)
          {
+         case FILE_ACTION_RENAMED_NEW_NAME:
+         case FILE_ACTION_ADDED:
+            eaction = ::file::e_action_add;
+            break;
+         case FILE_ACTION_RENAMED_OLD_NAME:
+         case FILE_ACTION_REMOVED:
+            eaction = ::file::e_action_delete;
+            break;
+         case FILE_ACTION_MODIFIED:
+            eaction = ::file::e_action_modify;
+            break;
+         };
 
-            pNotify = (PFILE_NOTIFY_INFORMATION)&pwatch->m_buffer[offset];
+         action.m_eaction = eaction;
 
-            offset += pNotify->NextEntryOffset;
+         this->handle_action(&action);
 
-            wstring wstrFile(pNotify->FileName, pNotify->FileNameLength / sizeof(WCHAR));
-
-            string strFile = wstrFile;
-
-            ULONG ulAction = pNotify->Action;
-
-            ::file::action action;
-
-            action.m_pfilewatch = pwatch;
-
-            //action.m_pfilewatch = pwatch->m_pfilewatch;
-
-            action.m_pathFolder = pwatch->m_pathFolder;
-
-            action.m_pathFile = strFile;
-
-            ::file::enum_action eaction = ::file::e_action_none;
-
-            switch (ulAction)
-            {
-            case FILE_ACTION_RENAMED_NEW_NAME:
-            case FILE_ACTION_ADDED:
-               eaction = ::file::e_action_add;
-               break;
-            case FILE_ACTION_RENAMED_OLD_NAME:
-            case FILE_ACTION_REMOVED:
-               eaction = ::file::e_action_delete;
-               break;
-            case FILE_ACTION_MODIFIED:
-               eaction = ::file::e_action_modify;
-               break;
-            };
-
-            action.m_eaction = eaction;
-
-            pwatch->handle_action(&action);
-
+         if (!pNotify->NextEntryOffset)
+         {
+            break;
          }
-         while(pNotify->NextEntryOffset != 0);
-
+         offset += pNotify->NextEntryOffset;
       }
-
-      if(!pwatch->m_bStop)
-      {
-
-         pwatch->m_bRefresh = true;
-
-      }
-
    }
 
 
    bool file_watch::file_watch_step()
    {
+      if (m_bStop || !m_overlapped.hEvent)
+      {
+         return false;
+      }
 
-      return ReadDirectoryChangesW(
-             m_hDirectory,
-             m_buffer,
-             sizeof(m_buffer),
-             m_bRecursive ? true : false,
-             m_dwNotify,
-             nullptr,
-             &m_overlapped,
-             m_bStop ? NULL : &file_watch::callback) != 0;
+      // Only the watcher thread submits reads. A timeout or another directory's
+      // event is not completion of this directory's outstanding read.
+      if (m_bReadPending)
+      {
+         DWORD bytes = 0;
+         const BOOL completed = ::GetOverlappedResult(m_hDirectory, &m_overlapped, &bytes, FALSE);
+         if (!completed && ::GetLastError() == ERROR_IO_INCOMPLETE)
+         {
+            return true;
+         }
 
+         m_bReadPending = false;
+         if (completed && bytes)
+         {
+            dispatch_changes(bytes);
+         }
+      }
+
+      if (m_bStop)
+      {
+         return false;
+      }
+
+      HANDLE eventHandle = m_overlapped.hEvent;
+      m_overlapped = {};
+      m_overlapped.hEvent = eventHandle;
+      ::ResetEvent(eventHandle);
+      m_bReadPending = ::ReadDirectoryChangesW(m_hDirectory, m_buffer, sizeof(m_buffer),
+         m_bRecursive, m_dwNotify, nullptr, &m_overlapped, nullptr) != FALSE;
+      return m_bReadPending;
    }
 
 
@@ -266,21 +246,41 @@ namespace acme_windows
    bool file_watcher::file_watcher_step()
    {
 
-      MsgWaitForMultipleObjectsEx(0,nullptr,500,QS_ALLINPUT,MWMO_ALERTABLE);
-
-      if (!::task_get_run())
+      // Hold the watches through dispatch and the wait. Listeners may unregister
+      // themselves, so don't call them under the watch-set lock.
+      ::array_base < ::pointer < ::file::watch > > watches;
       {
-
-         return false;
-
+         _synchronous_lock lock(this->synchronization(), DEFAULT_SYNCHRONOUS_LOCK_SUFFIX);
+         for (auto & item : m_watchset)
+         {
+            if (::is_set(item.item()))
+            {
+               watches.add(item.item());
+            }
+         }
       }
 
-      if (!watcher::file_watcher_step())
+      if (watches.is_empty() || !::task_get_run())
       {
-
          return false;
-
       }
+
+      HANDLE events[MAXIMUM_WAIT_OBJECTS - 1];
+      DWORD count = 0;
+      for (auto & watch : watches)
+      {
+         if (watch->file_watch_step() && count < MAXIMUM_WAIT_OBJECTS - 1)
+         {
+            auto nativeWatch = dynamic_cast<file_watch *>(watch.m_p);
+            if (nativeWatch && nativeWatch->m_bReadPending)
+            {
+               events[count++] = nativeWatch->m_overlapped.hEvent;
+            }
+         }
+      }
+
+      // Also service newly added watches and sets larger than the Win32 wait limit.
+      ::MsgWaitForMultipleObjectsEx(count, events, 500, QS_ALLINPUT, MWMO_ALERTABLE);
 
       ::task_iteration();
 
@@ -290,7 +290,3 @@ namespace acme_windows
 
 
 } // namespace acme_windows
-
-
-
-

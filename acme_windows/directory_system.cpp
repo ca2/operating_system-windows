@@ -512,7 +512,7 @@ pacmedir->roaming();
    //::file::path directory_system::localconfig()
    //{
 
-   //   return ca2roaming() / "localconfig";
+   //   return local() / "user";
 
    //}
 
